@@ -28,7 +28,8 @@ The root note `00_home.md` (the user's profile and the map of every area) and th
 - Move, rename and delete with `git mv` / `git rm`. After a rename, fix every `[[old_name]]` in the vault (including `up`).
 - Durable facts about the user (preferences, people, goals, decisions) go into the vault: `07_personal/profile.md` (full profile; keep the root Profile as its short summary), the relevant hub, or `07_personal/people/people_and_context.md`. Do not keep them only in your internal memory.
 - Never write secrets (passwords, keys, tokens, full card numbers).
-- Keep the root note and hubs under ~150 lines; split notes over ~2,000 words.
+- Order comes from hierarchy and meaning, not from saving tokens: when a note or a sub-category holds material for sub-topics of its own, split it into linked notes, word for word — never summarize or drop text to make it fit. The size limits (root and hubs ~150 lines, notes ~2,000 words) are signals to look for those sub-topics (`vault_conventions` §6 and §8).
+- `summary` is one sentence (~300 characters at most); history and status updates go in the body. Closed tasks move to `<note>_closed_tasks` (`vault_conventions` §4).
 - When a frontmatter validation error appears after an edit, fix it immediately.
 
 ## Session log
