@@ -32,6 +32,6 @@ Input: `$ARGUMENTS` — a URL, optionally followed by what to focus on.
 
 ## 3. Wire it in
 
-- Add the note to its hub's **Active** section with a one-line description.
+- Add the note to its hub with a one-line description, in the right section: **Active** in work and project hubs; the matching category in category hubs (people, places, events, hobbies, media, knowledge), with past items last under `Past` (`vault_conventions` §6).
 - If a focus was given, weight the note toward it.
 - Append one line to the session log and give the user a 3–5 line summary.

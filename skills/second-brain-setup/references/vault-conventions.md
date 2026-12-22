@@ -25,12 +25,21 @@ New Obsidian notes land in `01_inbox/`: the user never decides where a note goes
 - Wikilinks in YAML are quoted: `- "[[hub_projects]]"`.
 - Links go both ways: the note points up to its hub with `up`, and the hub lists the note.
 - The first `aliases` item is the display name the morning brief shows.
+- `summary` is one sentence of ~300 characters at most, and `up` sits within the first 16 lines: the validator enforces both.
+- Satellites share the note's name as a prefix: `<note>_closed_tasks`, `<note>_history_<period>`, `<project>_meeting_YYYY_MM_DD_<topic>`.
 
 ## Tasks and dates
 
 - An open task is `- [ ] text`.
 - A deadline is `📅 YYYY-MM-DD` at the end of the task, or the `due` property. Any other date in a task is context.
 - **One task, one note**: a task lives only in the note it belongs to; `07_personal/todo.md` holds only tasks with no other home.
+- Closed tasks move word for word to `<note>_closed_tasks`, so a note shows only what is still open.
+
+## Hubs and structure
+
+- Work and project hubs have Active, Planned / in pipeline, Paused / dormant, Done and Sub-hubs; hubs of people, places, media or knowledge are organized by category, with past items last under `Past`.
+- A project with ~5 satellite notes gets its own `hub_<project>`.
+- Order follows hierarchy and meaning, not token savings: a note with sub-topics of its own is split into linked notes, word for word, never summarized.
 
 ## What the AI does
 

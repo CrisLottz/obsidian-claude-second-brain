@@ -1,6 +1,30 @@
 # Changelog
 
-All notable changes to this template. Dates are ISO (YYYY-MM-DD). Versions follow [Semantic Versioning](https://semver.org/): a change that makes existing notes or settings behave differently bumps the minor or major number and is listed under **Upgrading**.
+All notable changes to this template. Dates are ISO (YYYY-MM-DD). Versions follow [Semantic Versioning](https://semver.org/): a change that makes existing notes or settings behave differently bumps the minor or major number and is listed under **Upgrading**. Each version is tagged `vX.Y.Z` and published as a [GitHub release](https://github.com/CrisLottz/obsidian-claude-second-brain/releases) with its notes from this file and the marketplace zip.
+
+## [1.2.0] — 2026-12-22 · Structure rules
+
+### Upgrading from 1.1.0
+
+A vault made from the template does not receive updates by itself. Copy these files into it: `00_system/vault_conventions.md` (or only its §2, §4, §5, §6 and §8 if you changed yours), `.claude/hooks/validate_frontmatter.py`, `CLAUDE.md` (the two lines under *Writing rules*), and the `day-close`, `inbox`, `ingest` and `interview` skills in `.claude/skills/`.
+
+- **The validator is stricter.** It now rejects a `summary` longer than 400 characters and an `up` that starts after line 16. Run `python .claude/hooks/validate_frontmatter.py --all` once: shorten each listed summary to one sentence (move the rest into the note, under its title) and move `up` above the long type-specific properties.
+- **Closed tasks move out.** `/day-close` now moves each task it closes to `<note>_closed_tasks`. Older `[x]` tasks can stay where they are, or move the same way when you next touch the note.
+
+### Added
+
+- Structure rules in `vault_conventions` §6 (*Splitting and subdividing*): order follows hierarchy and meaning, not token savings; a note with sub-topics of its own is split into linked notes word for word, never summarized; long histories become period notes (`<note>_history_YYYY_MM_DD_to_MM_DD`); a project with ~5 satellite notes gets its own `hub_<project>`, and a job gets `hub_<employer>_job` with the job note `<employer>_job`.
+- Naming patterns (§2): satellites share the note's name as a prefix (`<note>_closed_tasks`, `<note>_history_<period>`), and notes of the same kind under one project are `<project>_<kind>_YYYY_MM_DD_<topic>` (`acme_meeting_2026_03_04_kickoff`), so they sort by date and the topic tells them apart.
+- Closed tasks leave the note (§4): done and dropped tasks move word for word to `<note>_closed_tasks`, newest first.
+- A release workflow (`.github/workflows/release.yml`, `.github/scripts/release_notes.py`): pushing a `vX.Y.Z` tag publishes a release with this file's section for that version and the marketplace zip with its SHA-256. It stops if the tag doesn't match `.claude-plugin/plugin.json` or the changelog has no section for it.
+
+### Changed
+
+- Hubs (§6): work and project hubs have **Active**, **Planned / in pipeline**, **Paused / dormant**, **Done** and **Sub-hubs**, and a `done`, `cancelled` or `archived` note never sits under Active; hubs of people, places, events, hobbies, media or knowledge are organized by category, with past items last under `Past`. The root note's Active may be grouped into areas, work projects and personal projects.
+- `summary` is one sentence of ~300 characters at most, and the standard keys come first so the first 16 lines show `type`, `status`, `summary` and `up` (§5).
+- The size limits (§8) are signals to look for sub-topics to split out, never a reason to cut text; a long `profile` section moves to its own `profile_<topic>` note.
+- `/inbox` and `/ingest` add the note to the right section of its hub (Active, or its category); `/interview` splits a long profile section into its own note.
+- `CLAUDE.md` and the `second-brain-setup` references carry the same rules.
 
 ## [1.1.0] — 2026-10-26
 

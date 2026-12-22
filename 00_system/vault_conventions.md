@@ -4,7 +4,7 @@ type: system
 status: active
 author: ai
 created: 2026-10-22
-updated: 2026-10-22
+updated: 2026-12-22
 summary: Source of truth for folder layout, file naming, links, dates, YAML schema (type/status/author/up), hubs, inbox and size limits in this vault.
 up:
   - "[[00_home]]"
@@ -44,6 +44,8 @@ Every human or AI that writes to this vault follows these rules. If a rule here 
   - Hubs: `hub_<area>.md`.
   - Monthly series: `<series>_YYYY_MM.md` — `diary_2026_10`, `money_2026_10`, `claude_log_2026_10`, `brief_2026_10`.
   - AI session log: `00_system/claude_log_YYYY_MM.md`, `type: log`, `up: "[[00_home]]"` (created from `tpl_log` the first time the AI logs in a month).
+  - Satellites of a note share its name as a prefix, so they sort together and the suffix says how they differ: `<note>_closed_tasks` (§4), `<note>_history_<period>` (§6).
+  - Several notes of the same kind under one project or employer: `<project>_<kind>_YYYY_MM_DD_<topic>` — `acme_meeting_2026_03_04_kickoff`, `acme_meeting_2026_03_11_budget_review` — so they sort by date and the topic tells them apart.
 - `title` holds the human-readable name, as it is (with accents, capitals, proper names).
 - **The first item of `aliases` is the display name** — the name the morning brief shows. Write it in the language you want to read; for proper names it is the same name. Other aliases follow it.
 - Open tasks (`- [ ]`) are also shown in the brief: write them in the language you want to read.
@@ -62,6 +64,7 @@ Every human or AI that writes to this vault follows these rules. If a rule here 
 - Free text inside a note (e.g. the diary) may use any date format.
 - **Deadlines:** mark them with `📅 YYYY-MM-DD` at the end of an open task (`- [ ] Pay rent 📅 2026-11-05`) or use the `due` property. Only those count as deadlines: any other date in a task is context (`CV sent 2026-10-23`). The morning brief lists the ones due in the next 7 days and the overdue ones (open tasks with a past `📅`, unfinished notes with a past `due`); don't repeat the date in the task text.
 - **One task, one note.** A task lives only in the note it belongs to (the project, plan or person note); never copy it into the to-do list or into a second note with other words. The to-do list holds only tasks with no other home. The brief shows each task once, but it can't tell that two different wordings are the same task.
+- **Closed tasks leave the note.** A project or living note keeps only its open tasks under Next steps. Done and dropped tasks move, word for word, to `<note>_closed_tasks` (`type: list`, `up` = the note or its sub-hub), newest first, and Next steps links to it. A history note (`<note>_history_*`) may keep its closed tasks as part of the history.
 
 ## 5. YAML frontmatter
 
@@ -95,6 +98,10 @@ Optional properties:
 | `creator` | review | Author, director, artist or studio |
 | `rating` | review | 1–5 |
 | `relationship` | person | Free text: family, friend, partner, coworker, client… |
+
+**Key order:** keep the order of the block above. Short one-line optional properties (`repo`, `period`, `due`, `medium`…) may sit right after `summary`; long ones (multi-line lists, many fields of one type) go after `aliases`. That way the first 16 lines of any note show its `type`, `status`, `summary` and `up`; the validator rejects an `up` that starts after line 16.
+
+**`summary`:** one sentence, at most ~300 characters (the validator rejects more than 400): what the note is and when to open it. History, dates and status updates go in the body (Current state, or the opening paragraph under the H1), never in the summary.
 
 YAML rules: a value containing `: ` or ` #` must be wrapped in double quotes. Wikilinks in YAML are always quoted (`- "[[hub_name]]"`): unquoted, YAML reads `[[...]]` as a nested list. `up`, `tags` and `aliases` are always lists. Property types (text, date, list…) are fixed for Obsidian in `.obsidian/types.json`; Web Clipper can import the same file. Templates for every note type (all but `profile`, `inbox`, `template` and `system`) live in `00_system/templates/tpl_<type>.md`; inside their frontmatter, template variables are always quoted (`title: "{{title}}"`). Edit templates in Source mode.
 
@@ -172,7 +179,7 @@ Only these values are valid (the validator reads this table). If you work with s
 Loaded in every AI session (through the global instructions). It stays short (~150 lines) and has, in this order:
 
 1. **Profile** — a ~25-line summary of who you are and your current goals, plus a link to the full `profile`.
-2. **Active** — main hubs and projects that need attention now, each with a one-line description.
+2. **Active** — main hubs and projects that need attention now, each with a one-line description. When it grows, group it (`### Areas`, `### Work projects`, `### Personal projects`); a project's history lives in its own note, not in this line.
 3. **Paused / dormant** — hubs and projects not being worked on. Nothing is deleted: items move between Active and Paused as priorities change.
 
 ### Three kinds of notes under a hub
@@ -183,13 +190,23 @@ Loaded in every AI session (through the global instructions). It stays short (~1
 
 ### Hub layout
 
-- Sections: **Views** (optional, `.base` files), **Active**, **Months** (only in monthly-series sub-hubs), **Paused / dormant**, **Sub-hubs**. Same Active/Paused logic as the root.
+- **Hubs of work and projects** (areas, employers, clients, projects): **Views** (optional, `.base` files), **Active**, **Planned / in pipeline** (committed, not started), **Paused / dormant**, **Done** (finished projects, closed meetings, history and closed-task notes), **Sub-hubs**. Same Active/Paused logic as the root: a note under Active is in use or in progress; `done`, `cancelled` and `archived` notes never sit there.
+- **Hubs organized by category** (people, places, events, hobbies, media, knowledge): the sections are the categories (circle, year, genre, kind…), not states. Inside each category, past or archived items go last under a `Past` sub-heading; there is no Active heading holding everything.
+- **Monthly-series sub-hubs** list their months under **Months**, newest first (grouped by year when the list grows).
 
 ### New sub-hubs (bottom-up)
 
 - Do not create a hub for a topic in advance. When ~10 notes under a hub share a topic, promote it: create `hub_<topic>.md` (following the subfolder rules of §1).
 - The new sub-hub sets `up` to its parent; the parent lists it under **Sub-hubs**; the grouped notes change their `up` to the sub-hub and leave the parent's list.
-- A project with many notes can become its own sub-hub the same way.
+- A project with many notes can become its own sub-hub the same way: once it has ~5 satellite notes (meetings, history, closed tasks, deliverables), create `hub_<project>`; the project note and its satellites set `up` to it, and the parent hub lists the sub-hub instead of each satellite.
+- The same goes for a job: the employer's hub keeps the projects, and a `hub_<employer>_job` gathers the job note (`<employer>_job`: role, terms, current state) with its contract, hiring and onboarding notes. Every job then looks the same.
+
+### Splitting and subdividing
+
+- Structure follows hierarchy, meaning and the links between contexts, not token savings. When a note holds material for sub-topics of its own (a long history, a group of related sections, a period, a person's chats), split it into sub-notes; do the same inside each sub-category, at any level.
+- Splitting moves text word for word: nothing is summarized, shortened or dropped. Where the text was, the parent keeps a one-line pointer (`→ [[child_note]] — what it holds`); the child sets `up` to the parent (or its sub-hub) and gets a one-line description in the hub.
+- The size limits of §8 are signals to look for those sub-topics, not reasons to cut text.
+- **History by period:** a long history becomes an index note (`<note>_history`) that lists period notes named `<note>_history_YYYY_MM_DD_to_MM_DD` (or `_YYYY_MM` for a whole month), oldest first; each period note links the previous and the next one. A person's long history splits the same way (`<person>_history_<period>`); a person never gets a hub of their own.
 
 ## 7. Inbox: create first, organize later
 
@@ -206,13 +223,13 @@ Loaded in every AI session (through the global instructions). It stays short (~1
 
 ## 8. Size limits
 
-Measure prose in words, not lines (a paragraph is one line in Markdown).
+Measure prose in words, not lines (a paragraph is one line in Markdown). Past a limit, look for sub-topics to split out (§6, "Splitting and subdividing"); never summarize to fit.
 
 | Kind | Limit |
 |---|---|
 | Root note / hub | ~150 lines |
 | Regular note | ~2,000 words; split into linked notes beyond that |
-| `profile` | ~12,000 words; past that, move detail into the relevant hub |
+| `profile` | ~12,000 words; past that, each long section moves to its own `profile_<topic>` note, linked from `profile` |
 | Monthly diary | ~10,000 words; split into halves (`diary_YYYY_MM_a/_b`) beyond that |
 
 ## 9. Assets

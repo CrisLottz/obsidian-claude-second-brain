@@ -14,7 +14,7 @@ aliases: [Profile]
 
 # Profile
 
-> Built by `/interview`, refreshed monthly by `/journal-close`. The root note's Profile is a ~25-line summary of this file. Limit ~12,000 words.
+> Built by `/interview`, refreshed monthly by `/journal-close`. The root note's Profile is a ~25-line summary of this file. Limit ~12,000 words; past that, long sections move to their own `profile_<topic>` notes.
 
 ## Identity
 

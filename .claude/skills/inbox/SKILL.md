@@ -30,7 +30,7 @@ Turn raw captures in `01_inbox/` into proper vault notes, following `00_system/v
    - Complete the YAML: `title`, `type`, `status`, `created` (keep the original date if known), `updated` (today), `summary`, `up`, `tags`, `aliases` (first alias = display name).
    - `author`: keep `human` if you only organized it; `mixed` if you rewrote or expanded their text; `ai` only if you generated the content.
    - Use the matching template in `00_system/templates/` for structure, without discarding the user's content.
-   - Add the note to its hub's **Active** section with a one-line description.
+   - Add the note to its hub with a one-line description, in the right section: **Active** in work and project hubs; the matching category in category hubs (people, places, events, hobbies, media, knowledge), with past items last under `Past` (`vault_conventions` §6).
    - When merging, append the fragment to the target note under a dated heading, then `git rm` the inbox file.
    - **Web clips** (`type: resource` with a `source` URL, tag `clippings`): replace the full article with a resource note in the `tpl_resource` structure — key points, why it matters to the user, related notes — under ~1,500 words. Fill `summary`, keep `source`, set `status: draft` and `author: ai`. The original stays at its URL; keep the full text only if the user asks.
 6. Fix any links that pointed to the old names.

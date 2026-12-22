@@ -19,6 +19,8 @@ SKIP_DIRS = {".git", ".obsidian", ".claude", ".trash", "marketplace", "skills"}
 SKIP_PREFIXES = ("00_system/templates/",)
 SKIP_FILES = {"CLAUDE.md", "README.md", "AGENTS.md", "GEMINI.md", "QWEN.md", "CHANGELOG.md"}  # agent instruction files, not notes
 INBOX = "01_inbox/"
+SUMMARY_MAX = 400  # vault_conventions §5: one sentence of ~300 characters; a little slack before it is an error
+UP_MAX_LINE = 16   # CLAUDE.md: agents read `head -n 16` to place a note
 REQUIRED = ["title", "type", "status", "author", "created", "updated", "summary", "up"]
 SCALAR = ["title", "type", "status", "author", "created", "updated", "summary", "due", "period"]
 LISTS = ["aliases", "tags"]
@@ -171,6 +173,15 @@ def check(path, types=None, statuses=None, names=None):
                     errors.append(f'`up` item `{link}` must be a quoted wikilink like "[[hub_name]]"')
                 elif match.group(1).strip() not in names:
                     errors.append(f"`up` points to [[{match.group(1)}]], which does not exist")
+    if not in_inbox:
+        summary = str(data.get("summary") or "")
+        if len(summary) > SUMMARY_MAX:
+            errors.append(f"`summary` has {len(summary)} characters: keep it to one sentence of ~300 "
+                          "(what the note is, when to open it); move history and updates into the body")
+        up_line = next((i for i, line in enumerate(text.splitlines(), 1) if line.startswith("up:")), None)
+        if up_line and up_line > UP_MAX_LINE:
+            errors.append(f"`up` starts on line {up_line}: put the standard keys (title … aliases) before "
+                          "the long type-specific ones so `head -n 16` shows it")
     return errors
 
 

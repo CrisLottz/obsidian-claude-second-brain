@@ -28,7 +28,7 @@ Only read-only commands. Don't open notes or repos a task doesn't need.
 
 | Class | Rule | Action |
 |---|---|---|
-| **Done** | Hard evidence (closed issue, merged PR, `[x]` elsewhere, log line, file present) | Mark `[x]` and append ` — done YYYY-MM-DD (<evidence>)` |
+| **Done** | Hard evidence (closed issue, merged PR, `[x]` elsewhere, log line, file present) | Mark `[x]`, append ` — done YYYY-MM-DD (<evidence>)`, then move the line word for word to the top of `<note>_closed_tasks` (create it if missing: `type: list`, `up` = the note or its sub-hub; `vault_conventions` §4) |
 | **Partly done** | Evidence covers only part of it | Rewrite the task to what is left |
 | **Still open** | Evidence shows it isn't done (open issue, failing run) | Leave it |
 | **Can't tell** | No evidence either way (waiting on a person, offline work) | Ask the user |

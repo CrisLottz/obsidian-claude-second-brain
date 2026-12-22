@@ -31,7 +31,7 @@ Ask 3–5 questions per round, wait for the answers, ask brief follow-ups only w
 
 Draft everything, show the drafts, and apply only after the user approves:
 
-- `07_personal/profile.md` → every section, with the full detail (limit ~12,000 words). Set `status: active` once most sections have content.
+- `07_personal/profile.md` → every section, with the full detail; past ~12,000 words, a long section moves word for word to its own `profile_<topic>` note linked from `profile` (`vault_conventions` §6). Set `status: active` once most sections have content.
 - `00_home.md` → **Profile**: max ~25 lines, dense bullets summarizing the profile (who, work, goals, interests), ending with the link to it.
 - `07_personal/people/people_and_context.md` → Current situation, Goals, People table.
 - Hubs → sharpen the one-line purpose of each hub with what you learned.
