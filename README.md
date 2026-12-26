@@ -1,10 +1,45 @@
-# Obsidian + Claude Second Brain
+<p align="center">
+  <img src="docs/brand/obsidian-claude-second-brain_logo_512.png" alt="The Second Brain logo: half a striped brain and half a note, joined by an eye" width="140">
+</p>
 
-**An AI-ready second brain for Obsidian.** Plain Markdown and Git, built for Claude Code, usable by any AI agent — with a morning brief on Telegram that costs zero tokens.
+<h1 align="center">Obsidian + Claude Second Brain</h1>
 
-[![second brain setup on Agensi](https://img.shields.io/badge/second%20brain%20setup-on%20Agensi-1f6feb?style=for-the-badge)](https://www.agensi.io/skills/obsidian-second-brain-setup)
+<p align="center">
+  <b>An AI-ready second brain for Obsidian.</b><br>
+  Plain Markdown and Git, built for Claude Code, usable by any AI agent,<br>
+  with a morning brief on Telegram that costs zero tokens.
+</p>
 
-**English** · [Español](#español)
+<p align="center">
+  <a href="https://github.com/CrisLottz/obsidian-claude-second-brain/releases"><img alt="Version" src="https://img.shields.io/github/v/release/CrisLottz/obsidian-claude-second-brain?label=version&style=flat-square&color=8C1D33"></a>
+  <a href="https://github.com/CrisLottz/obsidian-claude-second-brain/actions/workflows/ci.yml"><img alt="Checks" src="https://img.shields.io/github/actions/workflow/status/CrisLottz/obsidian-claude-second-brain/ci.yml?branch=main&label=checks&style=flat-square"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/CrisLottz/obsidian-claude-second-brain?label=license&style=flat-square&color=8C1D33"></a>
+  <a href="#setup-step-by-step"><img alt="setup: about 20 min" src="https://img.shields.io/badge/setup-about%2020%20min-8C1D33?style=flat-square"></a>
+  <a href="https://www.agensi.io/skills/obsidian-second-brain-setup"><img alt="Agensi: listed" src="https://img.shields.io/badge/Agensi-listed-8C1D33?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="https://obsidian.md"><img alt="Obsidian" src="https://img.shields.io/badge/Obsidian-2A2E35?style=for-the-badge&logo=obsidian&logoColor=ECE7DC"></a>
+  <img alt="Markdown" src="https://img.shields.io/badge/Markdown-2A2E35?style=for-the-badge&logo=markdown&logoColor=ECE7DC">
+  <a href="https://git-scm.com"><img alt="Git" src="https://img.shields.io/badge/Git-2A2E35?style=for-the-badge&logo=git&logoColor=ECE7DC"></a>
+  <a href="https://claude.com/claude-code"><img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-2A2E35?style=for-the-badge&logo=claude&logoColor=ECE7DC"></a>
+  <br>
+  <a href="https://www.python.org"><img alt="Python" src="https://img.shields.io/badge/Python-2A2E35?style=for-the-badge&logo=python&logoColor=ECE7DC"></a>
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2A2E35?style=for-the-badge&logo=githubactions&logoColor=ECE7DC">
+  <img alt="Telegram" src="https://img.shields.io/badge/Telegram-2A2E35?style=for-the-badge&logo=telegram&logoColor=ECE7DC">
+</p>
+
+<p align="center">
+  <a href="#setup-step-by-step">Setup</a> ·
+  <a href="#telegram-morning-brief">Telegram brief</a> ·
+  <a href="#security-and-privacy">Security</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="#español">Español</a>
+</p>
 
 ---
 
