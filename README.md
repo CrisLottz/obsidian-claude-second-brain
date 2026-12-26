@@ -424,6 +424,28 @@ py "$HOME/second-brain/.claude/global/install.py" --uninstall
 - **The archive commit fails with `403` / `Permission denied to github-actions[bot]`** — *Settings → Actions → General → Workflow permissions* → **Read and write permissions** (an organization can lock this setting).
 - **The scheduled brief doesn't arrive** — check that `BRIEF_ENABLED` is `true` and the workflow change is on the default branch; scheduled runs can start late at busy times.
 
+## More projects
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://github.com/CrisLottz/vaultscapes"><img src="https://raw.githubusercontent.com/CrisLottz/vaultscapes/main/docs/brand/vaultscapes_social_preview.jpg" alt="Vaultscapes"></a><br>
+      <a href="https://github.com/CrisLottz/vaultscapes"><b>Vaultscapes</b></a><br>
+      Your Obsidian vault as a galaxy, a brain or a synoptic chart.
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/CrisLottz/herdr-tasks"><img src="https://raw.githubusercontent.com/CrisLottz/herdr-tasks/main/docs/brand/herdr-tasks_social_preview.jpg" alt="herdr-tasks"></a><br>
+      <a href="https://github.com/CrisLottz/herdr-tasks"><b>herdr-tasks</b></a><br>
+      A Herdr plugin: your open Markdown tasks, always on screen and in your order.
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/CrisLottz/wayfinder"><img src="https://raw.githubusercontent.com/CrisLottz/wayfinder/main/docs/brand/wayfinder_social_preview.jpg" alt="Wayfinder"></a><br>
+      <a href="https://github.com/CrisLottz/wayfinder"><b>Wayfinder</b></a><br>
+      A local voice agent for Windows: ask it where something is and it shows you.
+    </td>
+  </tr>
+</table>
+
 ## License
 
 [MIT](LICENSE).
@@ -814,6 +836,28 @@ py "$HOME/second-brain/.claude/global/install.py" --uninstall
 - **Telegram: la lista de chats sale vacía** — envía `/start` a tu bot (el `@usuario` correcto) y vuelve a ejecutarlo antes de 24 horas.
 - **El commit del archivo falla con `403` / `Permission denied to github-actions[bot]`** — *Settings → Actions → General → Workflow permissions* → **Read and write permissions** (una organización puede bloquear este ajuste).
 - **El resumen programado no llega** — revisa que `BRIEF_ENABLED` sea `true` y que el cambio del workflow esté en la rama principal; las tareas programadas pueden retrasarse en horas de mucha carga.
+
+## Más proyectos
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://github.com/CrisLottz/vaultscapes"><img src="https://raw.githubusercontent.com/CrisLottz/vaultscapes/main/docs/brand/vaultscapes_social_preview.jpg" alt="Vaultscapes"></a><br>
+      <a href="https://github.com/CrisLottz/vaultscapes"><b>Vaultscapes</b></a><br>
+      Tu vault de Obsidian como galaxia, cerebro o cuadro sinóptico.
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/CrisLottz/herdr-tasks"><img src="https://raw.githubusercontent.com/CrisLottz/herdr-tasks/main/docs/brand/herdr-tasks_social_preview.jpg" alt="herdr-tasks"></a><br>
+      <a href="https://github.com/CrisLottz/herdr-tasks"><b>herdr-tasks</b></a><br>
+      Plugin de Herdr: tus tareas de Markdown, siempre en pantalla y en tu orden.
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://github.com/CrisLottz/wayfinder"><img src="https://raw.githubusercontent.com/CrisLottz/wayfinder/main/docs/brand/wayfinder_social_preview.jpg" alt="Wayfinder"></a><br>
+      <a href="https://github.com/CrisLottz/wayfinder"><b>Wayfinder</b></a><br>
+      Un agente de voz local para Windows: pregúntale dónde está algo y te lo muestra.
+    </td>
+  </tr>
+</table>
 
 ## Licencia
 
