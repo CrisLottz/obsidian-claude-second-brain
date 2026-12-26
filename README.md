@@ -75,6 +75,10 @@ Everything in these screenshots comes from a demo vault with fictional data.
 
 <p align="center"><img src=".github/images/graph-view.png" alt="Obsidian graph view of a mature vault: clusters of notes joined by hubs" width="760"></p>
 
+**See its structure with [Vaultscapes](https://github.com/CrisLottz/vaultscapes).** A companion Obsidian plugin that reads this template's hubs and `up` links and draws your vault as a 3D galaxy, a brain or a synoptic chart. The chart also marks weak spots, such as redundant parents and notes their hub doesn't list. Optional, free and offline.
+
+<p align="center"><a href="https://github.com/CrisLottz/vaultscapes"><img src=".github/images/vaultscapes.png" alt="Vaultscapes drawing a demo vault as a synoptic chart: braces open from the root to its areas, hubs and notes, with a review panel" width="760"></a></p>
+
 ---
 
 ## Why it's different
@@ -266,6 +270,7 @@ claude
   1. **General → Vaults**: add your vault's name (`second-brain`).
   2. **Properties → Import**: paste the contents of `.obsidian/types.json`.
   3. **Templates → Import**: choose `00_system/web_clipper_resource.json`, then drag that template to the top of the list so it is the default. Clips land in `01_inbox/` as `type: resource`.
+- **[Vaultscapes](https://github.com/CrisLottz/vaultscapes)** (Obsidian plugin, desktop only) — draws your vault as a galaxy, a brain or a synoptic chart. It isn't in the community store yet: follow [its install steps](https://github.com/CrisLottz/vaultscapes#install).
 
 ### Verify
 
@@ -463,6 +468,10 @@ Todas estas capturas salen de un vault de demostración con datos ficticios (en 
 
 <p align="center"><img src=".github/images/graph-view.png" alt="Vista de grafo de Obsidian de un vault maduro: grupos de notas unidos por hubs" width="760"></p>
 
+**Mira su estructura con [Vaultscapes](https://github.com/CrisLottz/vaultscapes).** Un plugin de Obsidian que acompaña a esta plantilla: lee sus hubs y sus enlaces `up` y dibuja tu vault como una galaxia 3D, un cerebro o un cuadro sinóptico. El cuadro también marca los puntos débiles, como padres redundantes y notas que su hub no lista. Opcional, gratis y sin conexión.
+
+<p align="center"><a href="https://github.com/CrisLottz/vaultscapes"><img src=".github/images/vaultscapes.png" alt="Vaultscapes dibujando un vault de demostración como cuadro sinóptico: llaves que se abren de la raíz a sus áreas, hubs y notas, con un panel de revisión" width="760"></a></p>
+
 ---
 
 ## En qué se diferencia
@@ -652,6 +661,7 @@ claude
   1. **General → Vaults**: agrega el nombre de tu vault (`second-brain`).
   2. **Properties → Import**: pega el contenido de `.obsidian/types.json`.
   3. **Templates → Import**: elige `00_system/web_clipper_resource.json` y arrastra esa plantilla al primer lugar de la lista para que sea la predeterminada. Los recortes caen en `01_inbox/` como `type: resource`.
+- **[Vaultscapes](https://github.com/CrisLottz/vaultscapes)** (plugin de Obsidian, solo para escritorio) — dibuja tu vault como galaxia, cerebro o cuadro sinóptico. Aún no está en la tienda de la comunidad: sigue [sus pasos de instalación](https://github.com/CrisLottz/vaultscapes#install) (en inglés).
 
 ### Verifica
 
