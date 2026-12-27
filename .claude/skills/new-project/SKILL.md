@@ -19,7 +19,7 @@ Project name: `$ARGUMENTS` (ask for it if empty).
 3. Create the note from `00_system/templates/tpl_project.md`:
    - File name: `snake_case`, unique.
    - YAML: `author: ai`, `repo` (list of `owner/name`; this is how sessions opened in those repos find the note), `summary`, `up` = the hub, first alias = display name.
-   - Fill **Goal**, **Current state** and the first **Next steps** from the user's answers.
+   - Fill **Goal** and **Current state** from the user's answers. Under **Next steps** write only the tasks they named and remove the template's empty `- [ ]`; propose any other in your reply (`vault_conventions` §4).
 4. Add it, with a one-line description, to the hub section of its state (create the heading if it is missing): **Active** (`active`, `blocked`), **Planned / in pipeline** (`idea`, `planned`), **Paused / dormant** (`paused`), **Maintained** (`done_maintained`) or **Done** (`done`, `done_static`).
 5. If the status is `active` or `done_maintained`, also add or update its line in the **Active** or **Maintained** section of `00_home.md`.
 6. If the repo is local and has no `CLAUDE.md` or docs folder, mention it; don't create files outside the vault without asking.

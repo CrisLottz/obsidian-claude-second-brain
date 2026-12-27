@@ -13,7 +13,7 @@ Cover the last 7 days (or the period in `$ARGUMENTS`). Read frontmatter first an
 ## Gather
 
 1. `00_home.md` and every hub's **Active** section.
-2. Notes with `status: active` or `blocked` (projects, courses, assignments, incidents); anything with `due` in the next 14 days.
+2. Notes with `status: active` or `blocked` (projects, courses, assignments, incidents); anything overdue or due in the next 14 days (`due`, or a task's `📅`).
 3. Project states (`vault_conventions` §5, "Project states"):
    - `active` projects with no progress in 30 days, judged by the session log, the note's Current state and the last commit or PR of its `repo` (not by `updated`, which any small edit moves).
    - `blocked` projects without `waiting_on`, and `paused` ones whose `review` date has arrived.
@@ -28,6 +28,7 @@ Cover the last 7 days (or the period in `$ARGUMENTS`). Read frontmatter first an
    - Run `python <vault>/.claude/hooks/validate_frontmatter.py --all` (or `python3`).
    - Count notes in `01_inbox/`.
    - Hubs and root over ~150 lines.
+   - Projects that their hub doesn't list.
 
 ## Report to the user (in their language)
 
@@ -41,4 +42,4 @@ Cover the last 7 days (or the period in `$ARGUMENTS`). Read frontmatter first an
 
 ## After the report
 
-Apply only the changes the user approves (status updates, with the note's line moved to the matching section of its hub and the root note; new tasks; fixes). Append one line to the session log.
+Apply only the changes the user approves (status updates, with the note's line moved to the matching section of its hub and the root note; new tasks; fixes). If anything changed, append one line to the session log.
