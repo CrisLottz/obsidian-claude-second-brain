@@ -24,6 +24,8 @@ The root note `00_home.md` (the user's profile and the map of every area) and th
 - Every note you create follows the conventions: full YAML, `author: ai`, `up` set, and a one-line description of it in its hub(s). Start from `00_system/templates/tpl_<type>.md`.
 - Editing a note the user wrote: keep their words and voice, add rather than rewrite, set `author: mixed` and update `updated`.
 - **One task, one note:** a `- [ ]` task lives only in the note it belongs to — never copy it into `07_personal/todo.md` or another note with other words. Deadlines are `📅 YYYY-MM-DD` at the end of the task; any other date is context (`vault_conventions` §4).
+- **No task without the user's OK:** never add an open task they didn't ask for; propose it in your reply and write it only after a yes. Work that belongs to someone else, or waiting for a reply, is context, not a task.
+- **Facts about the user** come from their diary, their profile or their own words. When nothing says whether something is still current, give the date of its last mention instead of assuming it (`vault_conventions` §12).
 - Never delete a note the user wrote without asking. Prefer `status: archived`.
 - Move, rename and delete with `git mv` / `git rm`. After a rename, fix every `[[old_name]]` in the vault (including `up`).
 - Durable facts about the user (preferences, people, goals, decisions) go into the vault: `07_personal/profile.md` (full profile; keep the root Profile as its short summary), the relevant hub, or `07_personal/people/people_and_context.md`. Do not keep them only in your internal memory.
@@ -49,6 +51,7 @@ Hooks handle Git: pull at session start, and after each of your responses a comm
 - `/new-project <name>` — create a project note wired to its hub and repo.
 - `/weekly-review` — review the week, priorities and vault health.
 - `/day-close` — end-of-day check of open tasks against evidence so the morning brief is up to date. Optional: set `VAULT_DAY_CLOSE_HOUR` and a hook reminds the user from that hour until it runs.
+- `/focus` — for a day or a few days the Telegram brief shows only the tasks the user names and everything else waits; writes the Focus section of `todo` and pushes it.
 - `/journal-close [YYYY-MM]` — distill a month of diary into `people_and_context` and the profile.
 - `/interview` — interview the user to build or refresh their profile.
 

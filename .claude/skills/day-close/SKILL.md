@@ -11,8 +11,8 @@ Goal: tomorrow's morning brief (`.github/scripts/morning_brief.py`) shows only w
 
 ## 1. Gather the open tasks
 
-- `07_personal/todo.md` → section **Now**.
-- Every note with `type: project` and `status: active` → section **Next steps**.
+- `07_personal/todo.md` → sections **Now** and **Focus** (a focus task that links to another note is closed in both places).
+- Every note with `type: project` and `status: active` or `done_maintained` → section **Next steps**.
 - Any `- [ ]` with `📅 YYYY-MM-DD` up to tomorrow (overdue or due).
 
 ## 2. Gather the evidence (today and the last few days)
@@ -39,6 +39,7 @@ Never mark a task done without evidence or the user's answer.
 
 One short message in the user's language: what you closed (with the evidence, one line each) and a numbered list of the **Can't tell** tasks, to answer with "done / still open / change to …". Also flag:
 - tasks whose `📅` date is today or past — move the date, or keep them overdue?
+- what looks like a missing task — propose it; add it only after a yes (`vault_conventions` §4)
 - the same task written in two notes (`vault_conventions` §4, one task one note) — say which copy you'll remove.
 
 ## 5. Apply and close

@@ -4,7 +4,7 @@ type: system
 status: active
 author: ai
 created: 2026-10-22
-updated: 2026-12-22
+updated: 2026-12-27
 summary: Source of truth for folder layout, file naming, links, dates, YAML schema (type/status/author/up), hubs, inbox and size limits in this vault.
 up:
   - "[[00_home]]"
@@ -64,6 +64,8 @@ Every human or AI that writes to this vault follows these rules. If a rule here 
 - Free text inside a note (e.g. the diary) may use any date format.
 - **Deadlines:** mark them with `📅 YYYY-MM-DD` at the end of an open task (`- [ ] Pay rent 📅 2026-11-05`) or use the `due` property. Only those count as deadlines: any other date in a task is context (`CV sent 2026-10-23`). The morning brief lists the ones due in the next 7 days and the overdue ones (open tasks with a past `📅`, unfinished notes with a past `due`); don't repeat the date in the task text.
 - **One task, one note.** A task lives only in the note it belongs to (the project, plan or person note); never copy it into the to-do list or into a second note with other words. The to-do list holds only tasks with no other home. The brief shows each task once, but it can't tell that two different wordings are the same task.
+- **Only the owner's own actions are tasks.** Work that belongs to someone else, and waiting for a reply, are not tasks: write them as context in the note's Current state, or as `waiting_on` when they block the whole project (§5).
+- **The AI adds no task without the owner's OK.** It never writes an open task that nobody asked for: it proposes it in its reply and adds it after a yes. Closing or updating existing tasks needs no question.
 - **Closed tasks leave the note.** A project or living note keeps only its open tasks under Next steps. Done and dropped tasks move, word for word, to `<note>_closed_tasks` (`type: list`, `up` = the note or its sub-hub), newest first, and Next steps links to it. A history note (`<note>_history_*`) may keep its closed tasks as part of the history.
 
 ## 5. YAML frontmatter
@@ -93,6 +95,8 @@ Optional properties:
 | `repo` | project | List of GitHub `owner/name` of its code repos; never local paths. Sessions opened in those repos find the note through it |
 | `period` | journal, finance, log | `YYYY-MM` |
 | `due` | assignment, project | `YYYY-MM-DD` |
+| `waiting_on` | project, assignment (`blocked`) | Who or what it is waiting for |
+| `review` | project (`paused`) | `YYYY-MM-DD`, the day to resume it or cancel it |
 | `source` | resource | URL of the original |
 | `medium` | review | `book` \| `movie` \| `series` \| `album` \| `game` |
 | `creator` | review | Author, director, artist or studio |
@@ -151,8 +155,10 @@ Validation: `.claude/hooks/validate_frontmatter.py` checks every note the AI edi
 | `planned` | Committed, not started / want to read-watch | project, course, assignment, review, hub |
 | `active` | In progress / currently reading-watching / in use | project, course, review, hub, list, log, routine, person, journal, finance, incident, system |
 | `paused` | On hold by choice | project, course, hub, routine |
-| `blocked` | Waiting on something external | project, assignment |
-| `done` | Finished | project, course, assignment, review, incident, meeting |
+| `blocked` | Waiting on another person or a third party (`waiting_on` says who or what) | project, assignment |
+| `done` | Finished for good, with no product left to look after | project, course, assignment, review, incident, meeting |
+| `done_static` | Finished and in real use; it always does the same thing and needs no upkeep | project |
+| `done_maintained` | Finished and in real use, but someone has to look after it or it will keep growing | project |
 | `cancelled` | Abandoned or dropped | project, assignment, review |
 | `archived` | Kept for history, no longer relevant | any |
 | `draft` | Content incomplete | note, reference, howto, resource, recipe, decision, profile |
@@ -161,6 +167,21 @@ Validation: `.claude/hooks/validate_frontmatter.py` checks every note the AI edi
 | `unprocessed` | Not yet triaged | inbox |
 
 Only these values are valid. To add one, add it here first.
+
+`status` describes a whole note. Day-to-day tasks are not notes: they are checkboxes (`- [ ]` open, `- [x]` done, `- [-]` dropped) with an optional `📅` date (§4), and they have no `status`.
+
+### Project states
+
+- **`active`** — being built now: a first version, or a big feature of a finished one. An alpha or a beta is still `active`, even with testers. There is no limit on how many projects are active.
+- **Ready for real use** is what turns `active` into one of the two `done_*`: someone already does real work with it, and that someone can be you, once you have checked that it is ready. Testers trying it out don't count.
+- **`done_static`** — it does its job and won't change: a calculator, a script that does one thing, a printed guide. Test: *untouched for two years, it still works and nobody is waiting for you.*
+- **`done_maintained`** — the current version is complete and works on its own, but it takes passive attention: it depends on online services or libraries that change, it has users or business rules, or more versions are planned. Test: *abandoned, it breaks, goes stale or lets someone down.*
+- **`done`** alone — it ended and left no product: a course, a job search, a move, a one-off script.
+- **Reopening:** a `done_*` project goes back to `active` only while something big is being built, then returns to its `done_*`. Small fixes don't reopen it. A `done_static` project that starts to need care becomes `done_maintained`.
+- **Open tasks:** normal in `done_maintained` (upkeep, ideas for the next version). `done` and `done_static` should have none: do or drop the leftovers, and if they are upkeep, the project is `done_maintained`.
+- **`blocked`** needs `waiting_on`. If the next step is your own (an account to create, a decision), the project is `active` or `paused`, not blocked.
+- **`paused`** may have `review`, the date to resume it or cancel it.
+- **30 days without progress** in an `active` project: `/weekly-review` asks whether to pause it.
 
 ### `author`
 
@@ -180,7 +201,8 @@ Loaded in every AI session (through the global instructions). It stays short (~1
 
 1. **Profile** — a ~25-line summary of who you are and your current goals, plus a link to the full `profile`.
 2. **Active** — main hubs and projects that need attention now, each with a one-line description. When it grows, group it (`### Areas`, `### Work projects`, `### Personal projects`); a project's history lives in its own note, not in this line.
-3. **Paused / dormant** — hubs and projects not being worked on. Nothing is deleted: items move between Active and Paused as priorities change.
+3. **Maintained** — `done_maintained` projects, one line each. `done_static` and `done` ones are listed only in their hub.
+4. **Paused / dormant** — hubs and projects not being worked on. Nothing is deleted: items move between Active and Paused as priorities change.
 
 ### Three kinds of notes under a hub
 
@@ -190,7 +212,7 @@ Loaded in every AI session (through the global instructions). It stays short (~1
 
 ### Hub layout
 
-- **Hubs of work and projects** (areas, employers, clients, projects): **Views** (optional, `.base` files), **Active**, **Planned / in pipeline** (committed, not started), **Paused / dormant**, **Done** (finished projects, closed meetings, history and closed-task notes), **Sub-hubs**. Same Active/Paused logic as the root: a note under Active is in use or in progress; `done`, `cancelled` and `archived` notes never sit there.
+- **Hubs of work and projects** (areas, employers, clients, projects): **Views** (optional, `.base` files), **Active**, **Planned / in pipeline** (committed, not started), **Paused / dormant**, **Maintained** (`done_maintained` projects), **Done** (`done_static` and `done` projects, closed meetings, history and closed-task notes), **Sub-hubs**. Same Active/Paused logic as the root: a note under Active is in use or in progress; `done`, `done_static`, `done_maintained`, `cancelled` and `archived` notes never sit there.
 - **Hubs organized by category** (people, places, events, hobbies, media, knowledge): the sections are the categories (circle, year, genre, kind…), not states. Inside each category, past or archived items go last under a `Past` sub-heading; there is no Active heading holding everything.
 - **Monthly-series sub-hubs** list their months under **Months**, newest first (grouped by year when the list grows).
 
@@ -246,3 +268,10 @@ Row `status`: `pending` | `paid` | `cancelled`. The morning brief counts the `pe
 ## 11. Secrets
 
 Never write passwords, API keys, tokens, private keys or full card numbers in any note. Last 4 digits of a card are fine.
+
+## 12. Facts about the owner
+
+What an AI writes or says about the owner's habits, relationships, hobbies or activities comes from their diary, their profile or what they said, never from a guess.
+
+- **The past is not the present.** An old entry doesn't prove that a habit, an app or a relationship is still current.
+- **Give the date of the last mention** when nothing says whether something continues today: *"Last mentioned on 2026-03-14 ([[diary_2026_03]]); nothing since then."*

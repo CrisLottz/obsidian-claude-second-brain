@@ -13,6 +13,8 @@
     "repo": "multitext",
     "period": "text",
     "due": "date",
+    "waiting_on": "text",
+    "review": "date",
     "source": "text",
     "medium": "text",
     "creator": "text",
