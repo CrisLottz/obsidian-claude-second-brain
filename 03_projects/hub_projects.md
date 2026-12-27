@@ -4,7 +4,7 @@ type: hub
 status: active
 author: ai
 created: 2026-10-22
-updated: 2026-10-22
+updated: 2026-12-27
 summary: Projects you build for yourself — side projects, studies and experiments.
 up:
   - "[[00_home]]"
@@ -24,7 +24,17 @@ aliases: [Projects]
 
 <!-- - [[note_name]] — what is inside and when to open it. -->
 
+## Planned / in pipeline
+
 ## Paused / dormant
+
+## Maintained
+
+<!-- `done_maintained`: finished and in real use, but it needs looking after (vault_conventions §5, "Project states"). -->
+
+## Done
+
+<!-- `done_static` and `done`. -->
 
 ## Sub-hubs
 

@@ -1,4 +1,5 @@
-"""End-of-day Telegram reminder to run /day-close, unless today's review is already in the session log.
+"""End-of-day Telegram reminder to run /day-close, unless today's review is already in the session log
+or today is a focus day (the to-do list's "Focus" section).
 No LLM, no API tokens, stdlib only; reuses the morning brief's helpers and bot.
 
 Usage:
@@ -56,10 +57,10 @@ def build(today):
             d = mb.parse_iso(match.groups()) if match else None
             if d and d <= tomorrow:
                 due.append((d, mb.clean(task)))
-        # the rest is counted where /day-close looks: to-do "Now" and active projects' "Next steps"
+        # the rest is counted where /day-close looks: to-do "Now" and "Next steps" of active and maintained projects
         if rel == "07_personal/todo.md":
             rest = mb.open_tasks(mb.section(text, "Now"))
-        elif data.get("type") == "project" and data.get("status") == "active":
+        elif data.get("type") == "project" and data.get("status") in ("active", "done_maintained"):
             rest = mb.open_tasks(mb.section(text, "Next steps"))
         else:
             rest = []
@@ -79,6 +80,9 @@ def main():
     today = now.date()
     if "--evening-only" in sys.argv and now.hour < 18:
         print(f"It is {now:%H:%M}: too early for the end-of-day reminder; skipping.")
+        return 0
+    if mb.focus_today(today):
+        print(f"Focus day ({today}); no reminder.")
         return 0
     message = build(today)
     if message is None:

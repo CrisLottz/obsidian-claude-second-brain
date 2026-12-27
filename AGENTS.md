@@ -6,6 +6,8 @@ Rules for every AI agent working in this vault (Codex, Cursor, Copilot, Gemini C
 
 - Never write secrets (passwords, keys, tokens, full card numbers).
 - **One task, one note:** a `- [ ]` task lives only in the note it belongs to — never copy it into `07_personal/todo.md` or another note with other words. Deadlines are `📅 YYYY-MM-DD` at the end of the task; any other date is context (`vault_conventions` §4).
+- Never add an open task the user didn't ask for: propose it and write it only after a yes.
+- Never present something about the user as current when the vault doesn't say so: give the date of its last mention (`vault_conventions` §12).
 - Never delete a note the user wrote without asking; prefer `status: archived`.
 - Inside the vault, act without asking. Confirm before outward-facing or hard-to-reverse actions: pushing, opening PRs, sending messages or emails, anything that spends money.
 

@@ -11,8 +11,8 @@ Goal: tomorrow's morning brief (`.github/scripts/morning_brief.py`) shows only w
 
 ## 1. Gather the open tasks
 
-- `07_personal/todo.md` → section **Now**.
-- Every note with `type: project` and `status: active` → section **Next steps**.
+- `07_personal/todo.md` → sections **Now** and **Focus** (a focus task is often a copy of a task in **Now** or in the note it links to: close both).
+- Every note with `type: project` and `status: active` or `done_maintained` → section **Next steps**.
 - Any `- [ ]` with `📅 YYYY-MM-DD` up to tomorrow (overdue or due).
 
 ## 2. Gather the evidence (today and the last few days)
@@ -28,7 +28,7 @@ Only read-only commands. Don't open notes or repos a task doesn't need.
 
 | Class | Rule | Action |
 |---|---|---|
-| **Done** | Hard evidence (closed issue, merged PR, `[x]` elsewhere, log line, file present) | Mark `[x]`, append ` — done YYYY-MM-DD (<evidence>)`, then move the line word for word to the top of `<note>_closed_tasks` (create it if missing: `type: list`, `up` = the note or its sub-hub; `vault_conventions` §4) |
+| **Done** | Hard evidence (closed issue, merged PR, `[x]` elsewhere, log line, file present) | Mark `[x]`, append ` — done YYYY-MM-DD (<evidence>)`, then move the line word for word to the top of `<note>_closed_tasks` (create it if missing: `type: list`, `up` = the note or its sub-hub, and link it from the note's Next steps; `vault_conventions` §4) |
 | **Partly done** | Evidence covers only part of it | Rewrite the task to what is left |
 | **Still open** | Evidence shows it isn't done (open issue, failing run) | Leave it |
 | **Can't tell** | No evidence either way (waiting on a person, offline work) | Ask the user |
@@ -39,6 +39,7 @@ Never mark a task done without evidence or the user's answer.
 
 One short message in the user's language: what you closed (with the evidence, one line each) and a numbered list of the **Can't tell** tasks, to answer with "done / still open / change to …". Also flag:
 - tasks whose `📅` date is today or past — move the date, or keep them overdue?
+- what looks like a missing task — propose it; add it only after a yes (`vault_conventions` §4)
 - the same task written in two notes (`vault_conventions` §4, one task one note) — say which copy you'll remove.
 
 ## 5. Apply and close

@@ -4,7 +4,7 @@ type: hub
 status: active
 author: ai
 created: 2026-10-22
-updated: 2026-10-22
+updated: 2026-12-27
 summary: Entry point of the vault — who the owner is, current goals, and the map of every main hub.
 tags: [hub]
 aliases: [Home]
@@ -24,6 +24,10 @@ aliases: [Home]
 - [[hub_life]] — Health, fitness, nutrition, hobbies and practical skills.
 - [[hub_media]] — Books, movies, music, series and games.
 - [[hub_personal]] — Full profile, to-do list, wishlist, money, diary and people.
+
+## Maintained
+
+<!-- Finished projects in real use that still need looking after (`done_maintained`). -->
 
 ## Paused / dormant
 

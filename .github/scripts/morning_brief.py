@@ -1,14 +1,21 @@
 """Morning brief built from the vault and sent to Telegram. No LLM, no API tokens, stdlib only.
 
 It reads structured data only: YAML frontmatter (`due`) and open `- [ ]` tasks with their deadline
-(`📅 YYYY-MM-DD`; any other date in a task is context). Each task is shown once, in its most urgent
-section: overdue → next 7 days → "Now" in the to-do list → project next step.
+(`📅 YYYY-MM-DD`; any other date in a task is context). Sections: today → tomorrow → next 7 days →
+overdue → "Now" in the to-do list → next step of each active project. Each task is shown once, in the
+first section that takes it. Tasks overdue for more than STALE_DAYS are only counted, in one line.
+
+Focus mode: while the "Focus" section of the to-do list covers the day (`from:` / `until:` lines, both
+optional), the brief shows only that section's tasks and the end-of-day reminder stays quiet. The
+`/focus` skill writes the section.
 See README → "Telegram morning brief".
 
 Usage:
   python .github/scripts/morning_brief.py              send (needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)
   python .github/scripts/morning_brief.py --dry-run    print the brief instead of sending it
   add --archive to also save it as today's entry in 00_system/briefs/brief_YYYY_MM.md
+  add --date YYYY-MM-DD to build the brief of another day (a preview: never archived)
+  add --test to mark the message as a test (never archived)
 
 Environment (GitHub repository variables in the workflow):
   BRIEF_LANG       en (default) | es
@@ -34,16 +41,27 @@ sys.path.insert(0, str(ROOT / ".claude" / "hooks"))
 import validate_frontmatter as vf  # noqa: E402
 
 WINDOW_DAYS = 7
+STALE_DAYS = 14  # a task overdue for longer is only counted, never listed: it needs closing or a new date
+TODO = ROOT / "07_personal" / "todo.md"
 SKIP_DIRS = {".git", ".obsidian", ".claude", ".github", ".trash", "marketplace", "skills"}
 TASK_RE = re.compile(r"^\s*- \[ \]\s+(.+)$")
 ISO_RE = re.compile(r"(?<![\w./-])(\d{4})-(\d{2})-(\d{2})(?![\w/-]|\.\w)")  # standalone dates, not parts of file names
 DUE_RE = re.compile(r"\s*📅\s*(\d{4})-(\d{2})-(\d{2})")  # a task's deadline; any other date in it is just context
 LINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
+FOCUS_DATE_RE = re.compile(r"^\s*(from|until):\s*(\d{4})-(\d{2})-(\d{2})\s*$", re.I)
+FOCUS_TASK_RE = re.compile(r"^\s*- \[([ xX])\]\s+(.+?)\s*$")
+FOCUS_HOME_RE = re.compile(r"\s*\(\[\[[^\]]+\]\]\)$")  # "([[note]])" at the end: the note where the task lives
 
 TEXT = {
     "en": {
         "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "today": "Today", "tomorrow": "Tomorrow",
         "upcoming": "Next {n} days", "overdue": "Overdue", "now": "To do now",
+        "stale": "+{n} overdue for more than {days} days: close them or give them a new date (<code>/day-close</code>)",
+        "focus": "Only this today", "focus_done": "All done. Enjoy the rest of the day.",
+        "focus_until": "Everything else is paused; the normal brief is back on {date}.",
+        "focus_open": "Everything else is paused; the normal brief is back when you close these tasks.",
+        "test": "<b>Test</b>: this is how the brief of that day looks, not today's.",
         "now_empty": "Nothing under «Now» in your to-do list", "projects": "Active projects — next step",
         "no_step": "(no next step)", "due": "due", "money": "{n} pending payment(s) this month",
         "footer": "Inbox: {inbox} note(s) · ⚠️ {broken} note(s) with frontmatter problems",
@@ -51,7 +69,13 @@ TEXT = {
     },
     "es": {
         "weekdays": ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+        "today": "Hoy", "tomorrow": "Mañana",
         "upcoming": "Próximos {n} días", "overdue": "Vencidos", "now": "Pendientes ahora",
+        "stale": "+{n} vencido(s) de hace más de {days} días: ciérralos o dales fecha nueva (<code>/day-close</code>)",
+        "focus": "Hoy solo esto", "focus_done": "Todo listo. Disfruta el resto del día.",
+        "focus_until": "Todo lo demás está en pausa; el brief normal vuelve el {date}.",
+        "focus_open": "Todo lo demás está en pausa; el brief normal vuelve cuando cierres estas tareas.",
+        "test": "<b>Prueba</b>: así se ve el brief de ese día; no es el de hoy.",
         "now_empty": "No hay nada en «Now» de tus pendientes", "projects": "Proyectos activos — siguiente paso",
         "no_step": "(sin siguiente paso)", "due": "entrega", "money": "{n} pago(s) pendiente(s) este mes",
         "footer": "Inbox: {inbox} nota(s) · ⚠️ {broken} nota(s) con errores de ficha",
@@ -146,7 +170,54 @@ def block(heading, items):
     return lines
 
 
+def todo_text():
+    return (vf.read_note(TODO) or "") if TODO.exists() else ""
+
+
+def focus_section(text):
+    """The `## Focus` section of the to-do list: (tasks, start, end), tasks as (done, text) without the link
+    to their home note, so a leftover matches the original and is listed once; start/end may be None."""
+    lines = section(text, "Focus")
+    dates = {m.group(1).lower(): parse_iso(m.groups()[1:]) for m in map(FOCUS_DATE_RE.match, lines) if m}
+    tasks = [(m.group(1) != " ", FOCUS_HOME_RE.sub("", m.group(2))) for m in map(FOCUS_TASK_RE.match, lines) if m]
+    return tasks, dates.get("from"), dates.get("until")
+
+
+def focus_on(today, tasks, start, end):
+    """Focus covers `today`. With dates, the dates decide: ticking every task doesn't bring the other
+    tasks back before `until`. With no dates, it lasts while a task is open."""
+    if not tasks or (start and today < start) or (end and today > end):
+        return False
+    return bool(start or end) or not all(done for done, _ in tasks)
+
+
+def focus_today(today):
+    """For the end-of-day reminder: is today a focus day?"""
+    return focus_on(today, *focus_section(todo_text()))
+
+
+def title_line(today):
+    return f"☀️ <b>{T['weekdays'][today.weekday()]} {today.isoformat()}</b>"
+
+
+def focus_brief(today, tasks, end):
+    """Only the Focus tasks, done ones struck through; everything else waits."""
+    items = [f"✅ <s>{esc(clean(t))}</s>" if done else esc(clean(t)) for done, t in tasks]
+    out = [title_line(today)] + block(f"🎯 <b>{T['focus']}</b>", items)
+    if all(done for done, _ in tasks):
+        out += ["", T["focus_done"]]
+    back = T["focus_until"].format(date=f"{end + timedelta(days=1):%m-%d}") if end else T["focus_open"]
+    return "\n".join(out + ["", f"⏸ {back}"])
+
+
 def build(today):
+    todo_note = todo_text()
+    focus_tasks, start, end = focus_section(todo_note)
+    if focus_on(today, focus_tasks, start, end):
+        return focus_brief(today, focus_tasks, end)
+    # A focus that is over and left tasks open: they come back under "To do now" instead of vanishing.
+    leftover = [] if start and today < start else [t for done, t in focus_tasks if not done]
+
     dated, project_steps, pending_money = [], [], 0  # dated: (date, label, task — None for a `due` note)
     horizon = today + timedelta(days=WINDOW_DAYS)
     for path, data, text in notes():
@@ -155,7 +226,7 @@ def build(today):
             continue
         name = display_name(data, path)
         due = ISO_RE.search(str(data.get("due") or ""))
-        if due and data.get("status") not in ("done", "cancelled", "archived"):
+        if due and data.get("status") not in ("done", "done_static", "done_maintained", "cancelled", "archived"):
             d = parse_iso(due.groups())
             if d:
                 dated.append((d, f"{name} ({T['due']})", None))
@@ -170,14 +241,13 @@ def build(today):
             pending_money += sum(1 for line in text.splitlines()
                                  if line.startswith("|") and line.rstrip().rstrip("|").strip().endswith("pending"))
 
-    todo_path = ROOT / "07_personal" / "todo.md"
-    todo = open_tasks(section(vf.read_note(todo_path) or "", "Now")) if todo_path.exists() else []
+    todo = leftover + open_tasks(section(todo_note, "Now"))
     inbox = len(list((ROOT / "01_inbox").glob("*.md")))
     names = vf.note_names()
     types, statuses = vf.allowed_values("type"), vf.allowed_values("status")
     broken = sum(1 for p, _, _ in notes() if vf.should_check(p) and vf.check(p, types, statuses, names))
 
-    # Sections in order of urgency; a task already shown is left out of every section below it.
+    # A task already shown is left out of every section below it.
     shown = set()
 
     def first_time(task):
@@ -201,8 +271,11 @@ def build(today):
         return picked
 
     dated.sort(key=lambda x: (x[0], x[1]))
-    overdue = [(d, label) for d, label, _ in take([x for x in dated if x[0] < today], 5)]
-    upcoming = [(d, label) for d, label, _ in take([x for x in dated if today <= x[0] <= horizon], 8)]
+    tomorrow, stale_limit = today + timedelta(days=1), today - timedelta(days=STALE_DAYS)
+    due_today = [label for _, label, _ in take([x for x in dated if x[0] == today], 8)]
+    due_tomorrow = [label for _, label, _ in take([x for x in dated if x[0] == tomorrow], 8)]
+    upcoming = [(d, label) for d, label, _ in take([x for x in dated if tomorrow < x[0] <= horizon], 8)]
+    overdue = [(d, label) for d, label, _ in take([x for x in dated if stale_limit <= x[0] < today], 5)]
     now = [clean(t) for t, in take([(t,) for t in todo], 8)]
     projects = []
     for name, steps in sorted(project_steps):
@@ -212,12 +285,20 @@ def build(today):
             projects.append(f"<b>{esc(name)}</b>: {esc(clean(step))}")
         elif not steps:
             projects.append(f"<b>{esc(name)}</b>: {T['no_step']}")
+    # Counted last, so a long-overdue task that is also in "Now" or is a project's next step is still listed there.
+    stale = sum(1 for x in dated if x[0] < stale_limit and first_time(x[-1]))
 
-    out = [f"☀️ <b>{T['weekdays'][today.weekday()]} {today.isoformat()}</b>"]
+    out = [title_line(today)]
+    if due_today:
+        out += block(f"📌 <b>{T['today']}</b>", [esc(t) for t in due_today])
+    if due_tomorrow:
+        out += block(f"🌅 <b>{T['tomorrow']}</b>", [esc(t) for t in due_tomorrow])
     if upcoming:
         out += block(f"📅 <b>{T['upcoming'].format(n=WINDOW_DAYS)}</b>", [f"{d:%m-%d} — {esc(t)}" for d, t in upcoming])
     if overdue:
         out += block(f"⏰ <b>{T['overdue']}</b>", [f"{d:%m-%d} — {esc(t)}" for d, t in overdue])
+    if stale:
+        out += ["", f"🗄 {T['stale'].format(n=stale, days=STALE_DAYS)}"]
     out += block(f"✅ <b>{T['now']}</b>", [esc(t) for t in now] or [T["now_empty"]])
     if projects:
         out += block(f"🚀 <b>{T['projects']}</b>", projects)  # every active project, none hidden
@@ -231,6 +312,7 @@ def archive(brief, today):
     """Save the brief as plain Markdown under today's heading of the monthly series (replaced if re-run)."""
     path = ROOT / "00_system" / "briefs" / f"brief_{today:%Y_%m}.md"
     body = re.sub(r"<code>(.*?)</code>", r"`\1`", brief)
+    body = re.sub(r"<s>(.*?)</s>", r"~~\1~~", body)
     body = html.unescape(re.sub(r"</?b>", "", body)).split("\n", 1)[1].strip()
     body = re.sub(r"^• ", "- ", body, flags=re.M)
     entry = f"## {today:%Y-%m-%d} ({T['weekdays'][today.weekday()].lower()})\n\n{body}\n"
@@ -320,11 +402,29 @@ def private_chats(token):
     return chats
 
 
+def arg_date():
+    """The day given with --date YYYY-MM-DD, or None."""
+    if "--date" not in sys.argv:
+        return None
+    value = (sys.argv[sys.argv.index("--date") + 1:] or [""])[0]
+    match = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", value.strip())
+    day = parse_iso(match.groups()) if match else None
+    if not day:
+        sys.exit(f"--date needs a day as YYYY-MM-DD, got {value!r}")
+    return day
+
+
 def main():
-    today = datetime.now(local_timezone()).date()
+    other_day, test = arg_date(), "--test" in sys.argv
+    today = other_day or datetime.now(local_timezone()).date()
     brief = build(today)
+    if test:
+        brief = f"🧪 {T['test']}\n\n{brief}"
     if "--archive" in sys.argv:
-        print(f"Archived in {archive(brief, today).relative_to(ROOT).as_posix()}")
+        if test or other_day:
+            print("Not archived: a test or another day's brief never goes in the archive.")
+        else:
+            print(f"Archived in {archive(brief, today).relative_to(ROOT).as_posix()}")
     if "--dry-run" in sys.argv:
         print(brief)
         return 0

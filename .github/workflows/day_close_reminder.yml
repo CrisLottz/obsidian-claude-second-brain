@@ -1,10 +1,12 @@
-# End-of-day Telegram reminder to run /day-close, skipped when today's review is already in the session log.
+# End-of-day Telegram reminder to run /day-close, skipped when today's review is already in the session log
+# or today is a focus day (/focus).
 # Plain Python, no LLM, no API tokens. Read-only: it sends a message and commits nothing. Optional.
 # Configure it with repository variables (the secrets are the same as the morning brief's):
 #   DAY_CLOSE_ENABLED  true to turn the daily schedule on (manual runs always work) — off by default
 #   BRIEF_LANG / BRIEF_TIMEZONE   same variables as the morning brief (language, and the zone for "today")
 # GitHub often starts scheduled runs late; the script skips a run that starts before 18:00 local time.
-# For an exact time, fire this workflow from an external cron service (workflow_dispatch API call).
+# For an exact time, fire this workflow from an external cron service (README → "Send it at an exact time")
+# and leave DAY_CLOSE_ENABLED off: a late reminder is of no use as a backup.
 name: Day close reminder
 
 on:

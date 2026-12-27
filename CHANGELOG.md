@@ -2,6 +2,32 @@
 
 All notable changes to this template. Dates are ISO (YYYY-MM-DD). Versions follow [Semantic Versioning](https://semver.org/): a change that makes existing notes or settings behave differently bumps the minor or major number and is listed under **Upgrading**. Each version is tagged `vX.Y.Z` and published as a [GitHub release](https://github.com/CrisLottz/obsidian-claude-second-brain/releases) with its notes from this file and the marketplace zip.
 
+## [1.3.0] — 2026-12-27 · Project states and focus mode
+
+### Upgrading from 1.2.0
+
+A vault made from the template does not receive updates by itself. Copy these files into it: `00_system/vault_conventions.md` (or only its §4, §5, §6 and the new §12 if you changed yours), `CLAUDE.md`, `AGENTS.md`, `.obsidian/types.json`, `03_projects/projects.base`, both scripts and both brief workflows in `.github/` (keep your own cron line and time zone), and the `focus`, `day-close`, `weekly-review` and `new-project` skills in `.claude/skills/`. Then re-run `install.py` once to link `/focus`.
+
+- **`done` means less than before.** It is now only for what ended and left no product. Look at your finished projects once: one in real use becomes `done_static` (needs no upkeep) or `done_maintained` (needs looking after). Nothing breaks if you leave them as they are.
+- **The brief has new sections.** What was under *Next 7 days* is now split into *Today*, *Tomorrow* and *Next 7 days*, and tasks overdue for more than 14 days are only counted.
+- **One brief a day.** The scheduled run now skips the day when a brief already went out, for example after a manual run.
+
+### Added
+
+- Project states `done_static` and `done_maintained`, with a test for each one, the properties `waiting_on` and `review`, and a **Maintained** section in the root note, in the project hubs and in `projects.base` (`vault_conventions` §5 and §6).
+- `/weekly-review` checks project states: active with no progress in 30 days, blocked without a reason, paused with its review date reached, finished with open tasks.
+- `/focus`: for a day or a few days the brief shows only the tasks you choose, and the Telegram end-of-day reminder stays quiet.
+- Previews of the brief: `--date YYYY-MM-DD` on your computer, and a test date in the workflow to receive that day's brief on Telegram marked as a test.
+- A guide to send the brief at an exact time with an external cron service, with GitHub's schedule as a backup (README).
+- Task rules (§4): only the owner's own actions are tasks, and the AI never adds one nobody asked for.
+- Facts about the owner (§12): the AI doesn't present old facts as current; it gives the date of the last mention.
+
+### Changed
+
+- The morning brief lists *Today*, *Tomorrow*, *Next 7 days* and *Overdue* before *To do now* and the next steps; long-overdue tasks collapse into one line.
+- `/day-close` and the end-of-day reminder include `done_maintained` projects; `/new-project` puts each project under the hub section of its state.
+- The `second-brain-setup` references carry the same rules.
+
 ## [1.2.0] — 2026-12-22 · Structure rules
 
 ### Upgrading from 1.1.0

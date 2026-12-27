@@ -75,7 +75,7 @@ Everything is plain Markdown in a Git repository: your notes are yours, they syn
 
 ## Works with any AI, built for Claude
 
-- **Claude Code** gets the full experience: hooks that sync, validate and commit, seven slash-command skills, and a global setup so Claude knows you in *any* project folder.
+- **Claude Code** gets the full experience: hooks that sync, validate and commit, eight slash-command skills, and a global setup so Claude knows you in *any* project folder.
 - **Other AI agents with file access** (Codex, Cursor, Aider, Gemini CLI, a local model through an agent) can use the vault too: the notes, hubs and rules are plain Markdown and YAML, and `AGENTS.md` tells them where to start (plus `GEMINI.md` and `QWEN.md` pointers for tools that look for their own file name). They don't run the hooks, so they validate notes with one command and your Obsidian Git plugin commits the changes. Per-tool setup and how to add another agent: [`00_system/connecting_ai_agents.md`](00_system/connecting_ai_agents.md).
 - **Chat apps** (ChatGPT, Gemini, Claude.ai) can't open a folder on your computer: attach `00_home.md` and the notes you need to the conversation.
 - **The Telegram brief uses no AI at all**: a plain Python script reads your notes on GitHub Actions.
@@ -84,9 +84,9 @@ Everything is plain Markdown in a Git repository: your notes are yours, they syn
 
 Everything in these screenshots comes from a demo vault with fictional data.
 
-**A morning brief on Telegram.** A plain Python script on GitHub Actions reads your notes and messages you: deadlines, overdue tasks, your to-do list and the next step of each active project. No AI, no tokens.
+**A morning brief on Telegram.** A plain Python script on GitHub Actions reads your notes and messages you: what is due today, tomorrow and this week, overdue tasks, your to-do list and the next step of each active project. No AI, no tokens.
 
-<p align="center"><img src=".github/images/telegram-brief.png" alt="Telegram message with the next 7 days, overdue tasks, to-do list and active projects" width="420"></p>
+<p align="center"><img src=".github/images/telegram-brief.png" alt="Telegram message with what is due today, tomorrow and in the next 7 days, overdue tasks, to-do list and active projects" width="420"></p>
 
 **Claude Code reads the vault, not just files.** It follows the root note, the hub and the project note, and answers with your real deadlines.
 
@@ -153,7 +153,7 @@ What most people do: open an AI in their Obsidian folder and let it read and wri
 ├── .claude/
 │   ├── settings.json          ← hooks: pull at start, validate on edit, commit + push after each response
 │   ├── hooks/                 ← run.sh (finds Python), vault_hooks.py, validate_frontmatter.py
-│   ├── skills/                ← /inbox /ingest /new-project /weekly-review /journal-close /interview
+│   ├── skills/                ← /inbox /ingest /new-project /weekly-review /day-close /focus /journal-close /interview
 │   └── global/                ← CLAUDE.md for every session + install.py
 └── .github/
     ├── workflows/morning_brief.yml
@@ -299,7 +299,7 @@ claude
 ### 7. Optional extras
 
 - **Telegram morning brief** — [setup below](#telegram-morning-brief).
-- **End-of-day review (`/day-close`)** — run it in the evening so tomorrow's brief only lists what is really pending. To get a nudge, set the environment variable `VAULT_DAY_CLOSE_HOUR` (for example `20`) in `~/.claude/settings.json` under `"env"`: from that hour, until the review is in the log, Claude reminds you once every 90 minutes. A Telegram version also exists: set the repository variable `DAY_CLOSE_ENABLED` = `true` (same bot secrets, `BRIEF_LANG` and `BRIEF_TIMEZONE` as the brief); GitHub may start it late, so it skips runs that begin before 18:00.
+- **End-of-day review (`/day-close`)** — run it in the evening so tomorrow's brief only lists what is really pending. To get a nudge, set the environment variable `VAULT_DAY_CLOSE_HOUR` (for example `20`) in `~/.claude/settings.json` under `"env"`: from that hour, until the review is in the log, Claude reminds you once every 90 minutes. A Telegram version also exists: set the repository variable `DAY_CLOSE_ENABLED` = `true` (same bot secrets, `BRIEF_LANG` and `BRIEF_TIMEZONE` as the brief); GitHub may start it late, so it skips runs that begin before 18:00 (for an exact time, see [below](#send-it-at-an-exact-time-optional)).
 - **YouTube for `/ingest`** — `py -m pip install --user youtube-transcript-api` on Windows, `python3 -m pip install --user youtube-transcript-api` on macOS/Linux. If Linux answers `externally-managed-environment`, add `--break-system-packages` (with `--user` it only installs for your account).
 - **Obsidian Web Clipper** (browser extension), in its settings:
   1. **General → Vaults**: add your vault's name (`second-brain`).
@@ -315,7 +315,7 @@ claude
 
 ## Telegram morning brief
 
-Every morning a Telegram message with: deadlines in the next 7 days, overdue items, your to-do *Now* list, the next step of each active project, pending payments this month, the inbox size and the vault's health. It runs on **GitHub Actions** (free at this usage), so your computer can be off, and it uses **no AI and no tokens**: a Python script reads the properties and tasks of your notes.
+Every morning a Telegram message with: what is due today, tomorrow and in the next 7 days, overdue items, your to-do *Now* list, the next step of each active project, pending payments this month, the inbox size and the vault's health. It runs on **GitHub Actions** (free at this usage), so your computer can be off, and it uses **no AI and no tokens**: a Python script reads the properties and tasks of your notes.
 
 ### Set it up (about 5 minutes)
 
@@ -346,17 +346,34 @@ Every morning a Telegram message with: deadlines in the next 7 days, overdue ite
      timezone: "Europe/Madrid" # your IANA time zone; daylight saving is handled
    ```
 
-   Commit and push the change. GitHub can start scheduled runs a few minutes late (more at busy times, especially on the hour), so an off-peak minute like `:37` is a good choice.
+   Commit and push the change. GitHub can start scheduled runs late (minutes, and sometimes hours, at busy times, especially on the hour), so an off-peak minute like `:37` is a good choice. If you need it on time, [send it at an exact time](#send-it-at-an-exact-time-optional).
 
 Optional: give the bot a picture with BotFather → `/setuserpic` — **choose the bot first**, then send the image as a photo.
 
-Preview it on your computer, without sending anything: `py .github/scripts/morning_brief.py --dry-run` (Windows) or `python3 .github/scripts/morning_brief.py --dry-run`.
+Preview it on your computer, without sending anything: `py .github/scripts/morning_brief.py --dry-run` (Windows) or `python3 .github/scripts/morning_brief.py --dry-run`. Add `--date 2026-12-24` to see another day's. To get that day's brief on Telegram, marked as a test: **Actions → Morning brief → Run workflow** and fill in the test date, or `gh workflow run morning_brief.yml -f test_date=2026-12-24`.
+
+### Send it at an exact time (optional)
+
+GitHub's schedule is best-effort: some days it starts hours late. A free external cron service can start the workflow on the minute instead; these steps use [cron-job.org](https://cron-job.org).
+
+1. **Create a token** in GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Repository access: *Only select repositories* → your vault. Permissions: **Actions: Read and write**, nothing else. Give it an expiry date and note it down: the brief falls back to GitHub's schedule when the token expires.
+2. **Create the job** in cron-job.org: **Create cronjob → Import from cURL**, paste this with your data, then set the title and check that the time zone is yours:
+
+   ```
+   37 6 * * * curl -X POST 'https://api.github.com/repos/<owner>/<repo>/actions/workflows/morning_brief.yml/dispatches' -H 'Authorization: Bearer <token>' -H 'Accept: application/vnd.github+json' -H 'Content-Type: application/json' -d '{"ref":"main"}'
+   ```
+
+3. **Test run.** `204` or `200` means it worked. `401` is a wrong token, `403` a missing permission, `404` a wrong repository or file name.
+4. **Keep GitHub's schedule as a backup:** leave `BRIEF_ENABLED` = `true` and set its cron a few minutes after the job. It skips the day when a brief already went out, and still sends it when the job failed.
+
+The token lives only in cron-job.org, never in a note or in the repo, so turn on two-factor authentication there. If it leaks, it can only start, cancel or manage Actions runs in that one repo: revoke it in GitHub and create another. The end-of-day reminder works the same way with `day_close_reminder.yml`; leave `DAY_CLOSE_ENABLED` off then, because a late reminder is no use as a backup.
 
 ### How your notes feed it
 
-- **Deadlines:** mark them with `📅 YYYY-MM-DD` at the end of an open task — `- [ ] Pay rent 📅 2026-11-05` — or in a note's `due` property. The next 7 days go under the upcoming list; past dates of open tasks and unfinished notes go under *Overdue*. Any other date in a task is just context and is ignored. Each task is shown once, so keep it in one note only (*one task, one note*).
+- **Deadlines:** mark them with `📅 YYYY-MM-DD` at the end of an open task — `- [ ] Pay rent 📅 2026-11-05` — or in a note's `due` property. They go under *Today*, *Tomorrow* or *Next 7 days*; past dates of open tasks and unfinished notes go under *Overdue*, and those older than 14 days are only counted in one line. Any other date in a task is just context and is ignored. Each task is shown once, so keep it in one note only (*one task, one note*).
 - **To do now:** the open tasks under `## Now` in `07_personal/todo.md`.
 - **Next steps:** the first open task under `## Next steps` of each project with `status: active`.
+- **Focus:** `/focus` picks one or a few tasks for a day or a few days. While it lasts, the brief shows only those and the Telegram end-of-day reminder stays quiet; afterwards everything comes back on its own.
 - **Names:** the brief shows each note's **first alias** — write it in the language you want to read (see [Customize it](#customize-it)).
 
 ## Daily workflow
@@ -372,8 +389,9 @@ Preview it on your computer, without sending anything: `py .github/scripts/morni
 | `/inbox` | Files raw captures: renames, completes the properties, moves them and links them from their hub |
 | `/ingest <url>` | Turns an article or YouTube video into a `resource` note with key points and links |
 | `/new-project <name>` | Creates a project note wired to its hub, the root note and its GitHub repos |
-| `/weekly-review` | Done, blocked, deadlines, money, vault health and proposed priorities |
+| `/weekly-review` | Done, blocked, deadlines, money, projects with no progress in 30 days, vault health and proposed priorities |
 | `/day-close` | Checks each open task against evidence (log, commits, GitHub), closes what is done and previews tomorrow's brief |
+| `/focus` | For a day or a few days, the brief shows only the tasks you choose and everything else waits |
 | `/journal-close [YYYY-MM]` | Distills a month of diary into your profile, people and context |
 | `/interview` | Builds or refreshes your profile and how the AI should work with you |
 
@@ -490,7 +508,7 @@ Todo es Markdown en un repositorio Git: tus notas son tuyas, se sincronizan entr
 
 ## Funciona con cualquier IA, pensado para Claude
 
-- **Claude Code** tiene la experiencia completa: hooks que sincronizan, validan y hacen commit, siete skills como comandos, y una configuración global para que Claude te conozca en *cualquier* carpeta de proyecto.
+- **Claude Code** tiene la experiencia completa: hooks que sincronizan, validan y hacen commit, ocho skills como comandos, y una configuración global para que Claude te conozca en *cualquier* carpeta de proyecto.
 - **Otros agentes de IA con acceso a archivos** (Codex, Cursor, Aider, Gemini CLI, un modelo local a través de un agente) también pueden usar el vault: las notas, los hubs y las reglas son Markdown y YAML, y `AGENTS.md` les dice por dónde empezar (más los punteros `GEMINI.md` y `QWEN.md` para las herramientas que buscan su propio nombre de archivo). No ejecutan los hooks, así que validan las notas con un comando y tu plugin Obsidian Git hace los commits. La configuración por herramienta y cómo añadir otro agente: [`00_system/connecting_ai_agents.md`](00_system/connecting_ai_agents.md).
 - **Las apps de chat** (ChatGPT, Gemini, Claude.ai) no pueden abrir una carpeta de tu computadora: adjunta a la conversación `00_home.md` y las notas que necesites.
 - **El resumen de Telegram no usa IA**: un script de Python lee tus notas en GitHub Actions.
@@ -499,9 +517,9 @@ Todo es Markdown en un repositorio Git: tus notas son tuyas, se sincronizan entr
 
 Todas estas capturas salen de un vault de demostración con datos ficticios (en inglés).
 
-**Un resumen matutino en Telegram.** Un script de Python en GitHub Actions lee tus notas y te escribe: fechas límite, tareas vencidas, tu lista de pendientes y el siguiente paso de cada proyecto activo. Sin IA y sin tokens.
+**Un resumen matutino en Telegram.** Un script de Python en GitHub Actions lee tus notas y te escribe: lo que vence hoy, mañana y esta semana, tareas vencidas, tu lista de pendientes y el siguiente paso de cada proyecto activo. Sin IA y sin tokens.
 
-<p align="center"><img src=".github/images/telegram-brief.png" alt="Mensaje de Telegram con los próximos 7 días, tareas vencidas, pendientes y proyectos activos" width="420"></p>
+<p align="center"><img src=".github/images/telegram-brief.png" alt="Mensaje de Telegram con lo que vence hoy, mañana y en los próximos 7 días, tareas vencidas, pendientes y proyectos activos" width="420"></p>
 
 **Claude Code lee el vault, no solo archivos.** Sigue la nota raíz, el hub y la nota del proyecto, y responde con tus fechas reales.
 
@@ -568,7 +586,7 @@ Lo que hace la mayoría: abrir una IA en su carpeta de Obsidian y dejar que lea 
 ├── .claude/
 │   ├── settings.json          ← hooks: pull al iniciar, validar al editar, commit + push tras cada respuesta
 │   ├── hooks/                 ← run.sh (busca Python), vault_hooks.py, validate_frontmatter.py
-│   ├── skills/                ← /inbox /ingest /new-project /weekly-review /journal-close /interview
+│   ├── skills/                ← /inbox /ingest /new-project /weekly-review /day-close /focus /journal-close /interview
 │   └── global/                ← CLAUDE.md para todas las sesiones + install.py
 └── .github/
     ├── workflows/morning_brief.yml
@@ -712,7 +730,7 @@ claude
 ### 7. Extras opcionales
 
 - **Resumen matutino en Telegram** — [configuración abajo](#resumen-matutino-en-telegram).
-- **Revisión de fin de día (`/day-close`)** — ejecútala por la tarde para que el brief de mañana solo liste lo que de verdad queda pendiente. Para recibir un aviso, define la variable de entorno `VAULT_DAY_CLOSE_HOUR` (por ejemplo `20`) en `~/.claude/settings.json`, bajo `"env"`: desde esa hora, hasta que la revisión esté en el log, Claude te lo recuerda una vez cada 90 minutos. También hay versión por Telegram: define la variable del repositorio `DAY_CLOSE_ENABLED` = `true` (mismos secretos del bot, `BRIEF_LANG` y `BRIEF_TIMEZONE` que el brief); GitHub puede iniciarla tarde, así que omite las ejecuciones que empiezan antes de las 18:00.
+- **Revisión de fin de día (`/day-close`)** — ejecútala por la tarde para que el brief de mañana solo liste lo que de verdad queda pendiente. Para recibir un aviso, define la variable de entorno `VAULT_DAY_CLOSE_HOUR` (por ejemplo `20`) en `~/.claude/settings.json`, bajo `"env"`: desde esa hora, hasta que la revisión esté en el log, Claude te lo recuerda una vez cada 90 minutos. También hay versión por Telegram: define la variable del repositorio `DAY_CLOSE_ENABLED` = `true` (mismos secretos del bot, `BRIEF_LANG` y `BRIEF_TIMEZONE` que el brief); GitHub puede iniciarla tarde, así que omite las ejecuciones que empiezan antes de las 18:00 (para una hora exacta, mira [más abajo](#envíalo-a-una-hora-exacta-opcional)).
 - **YouTube para `/ingest`** — `py -m pip install --user youtube-transcript-api` en Windows, `python3 -m pip install --user youtube-transcript-api` en macOS/Linux. Si Linux responde `externally-managed-environment`, agrega `--break-system-packages` (con `--user` solo se instala para tu cuenta).
 - **Obsidian Web Clipper** (extensión del navegador), en sus ajustes:
   1. **General → Vaults**: agrega el nombre de tu vault (`second-brain`).
@@ -728,7 +746,7 @@ claude
 
 ## Resumen matutino en Telegram
 
-Cada mañana un mensaje de Telegram con: plazos de los próximos 7 días, vencidos, tu lista *Now* de pendientes, el siguiente paso de cada proyecto activo, pagos pendientes del mes, el tamaño del inbox y la salud del vault. Corre en **GitHub Actions** (gratis con este uso), así que tu computadora puede estar apagada, y **no usa IA ni tokens**: un script de Python lee las propiedades y las tareas de tus notas.
+Cada mañana un mensaje de Telegram con: lo que vence hoy, mañana y en los próximos 7 días, vencidos, tu lista *Now* de pendientes, el siguiente paso de cada proyecto activo, pagos pendientes del mes, el tamaño del inbox y la salud del vault. Corre en **GitHub Actions** (gratis con este uso), así que tu computadora puede estar apagada, y **no usa IA ni tokens**: un script de Python lee las propiedades y las tareas de tus notas.
 
 ### Configúralo (unos 5 minutos)
 
@@ -759,17 +777,34 @@ Cada mañana un mensaje de Telegram con: plazos de los próximos 7 días, vencid
      timezone: "Europe/Madrid" # tu zona horaria IANA; el horario de verano se maneja solo
    ```
 
-   Haz commit y push del cambio. GitHub puede iniciar las tareas programadas con unos minutos de retraso (más en horas de mucha carga, sobre todo en punto), así que un minuto poco usado como `:37` es buena idea.
+   Haz commit y push del cambio. GitHub puede iniciar tarde las tareas programadas (minutos, y a veces horas, cuando hay mucha carga, sobre todo en punto), así que un minuto poco usado como `:37` es buena idea. Si lo necesitas puntual, [envíalo a una hora exacta](#envíalo-a-una-hora-exacta-opcional).
 
 Opcional: ponle foto al bot con BotFather → `/setuserpic` — **elige primero el bot** y después envía la imagen como foto.
 
-Previsualízalo en tu computadora, sin enviar nada: `py .github/scripts/morning_brief.py --dry-run` (Windows) o `python3 .github/scripts/morning_brief.py --dry-run`.
+Previsualízalo en tu computadora, sin enviar nada: `py .github/scripts/morning_brief.py --dry-run` (Windows) o `python3 .github/scripts/morning_brief.py --dry-run`. Agrega `--date 2026-12-24` para ver el de otro día. Para recibir el de ese día en Telegram, marcado como prueba: **Actions → Morning brief → Run workflow** y llena la fecha de prueba, o `gh workflow run morning_brief.yml -f test_date=2026-12-24`.
+
+### Envíalo a una hora exacta (opcional)
+
+El horario de GitHub no es puntual: algunos días empieza horas tarde. Un servicio de cron externo y gratuito puede iniciar el workflow al minuto; estos pasos usan [cron-job.org](https://cron-job.org).
+
+1. **Crea un token** en GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Repository access: *Only select repositories* → tu vault. Permissions: **Actions: Read and write**, nada más. Ponle fecha de vencimiento y anótala: cuando el token venza, el resumen vuelve a depender del horario de GitHub.
+2. **Crea la tarea** en cron-job.org: **Create cronjob → Import from cURL**, pega esto con tus datos, ponle título y revisa que la zona horaria sea la tuya:
+
+   ```
+   37 6 * * * curl -X POST 'https://api.github.com/repos/<usuario>/<repo>/actions/workflows/morning_brief.yml/dispatches' -H 'Authorization: Bearer <token>' -H 'Accept: application/vnd.github+json' -H 'Content-Type: application/json' -d '{"ref":"main"}'
+   ```
+
+3. **Test run.** `204` o `200` significa que funcionó. `401` es un token incorrecto, `403` que falta el permiso y `404` que el repo o el archivo están mal escritos.
+4. **Deja el horario de GitHub como respaldo:** mantén `BRIEF_ENABLED` = `true` y pon su cron unos minutos después de la tarea. Se salta el día si ya salió un resumen, y lo envía si la tarea falló.
+
+El token vive solo en cron-job.org, nunca en una nota ni en el repo, así que activa ahí la verificación en dos pasos. Si se filtra, solo puede iniciar, cancelar o administrar ejecuciones de Actions en ese repo: revócalo en GitHub y crea otro. El recordatorio de fin de día funciona igual con `day_close_reminder.yml`; en ese caso deja `DAY_CLOSE_ENABLED` desactivada, porque un recordatorio tardío no sirve de respaldo.
 
 ### Cómo lo alimentan tus notas
 
-- **Plazos:** márcalos con `📅 AAAA-MM-DD` al final de una tarea abierta — `- [ ] Pagar el alquiler 📅 2026-11-05` — o en la propiedad `due` de una nota. Los próximos 7 días van a la lista de próximos; las fechas pasadas de tareas abiertas y de notas sin terminar van a *Vencidos*. Cualquier otra fecha en una tarea es solo contexto y se ignora. Cada tarea se muestra una sola vez, así que déjala en una sola nota (*una tarea, una nota*).
+- **Plazos:** márcalos con `📅 AAAA-MM-DD` al final de una tarea abierta — `- [ ] Pagar el alquiler 📅 2026-11-05` — o en la propiedad `due` de una nota. Van a *Hoy*, *Mañana* o *Próximos 7 días*; las fechas pasadas de tareas abiertas y de notas sin terminar van a *Vencidos*, y las de hace más de 14 días solo se cuentan en una línea. Cualquier otra fecha en una tarea es solo contexto y se ignora. Cada tarea se muestra una sola vez, así que déjala en una sola nota (*una tarea, una nota*).
 - **Pendientes ahora:** las tareas abiertas bajo `## Now` en `07_personal/todo.md`.
 - **Siguientes pasos:** la primera tarea abierta bajo `## Next steps` de cada proyecto con `status: active`.
+- **Focus:** `/focus` elige una o unas pocas tareas para un día o varios. Mientras dura, el resumen muestra solo esas y el recordatorio de fin de día de Telegram no se envía; después todo vuelve solo.
 - **Nombres:** el resumen muestra el **primer alias** de cada nota — escríbelo en el idioma que quieras leer (ver [Personalízalo](#personalízalo)).
 
 ## Flujo diario
@@ -785,8 +820,9 @@ Previsualízalo en tu computadora, sin enviar nada: `py .github/scripts/morning_
 | `/inbox` | Archiva las capturas: renombra, completa las propiedades, las mueve y las enlaza desde su hub |
 | `/ingest <url>` | Convierte un artículo o video de YouTube en una nota `resource` con puntos clave y enlaces |
 | `/new-project <nombre>` | Crea una nota de proyecto conectada a su hub, a la nota raíz y a sus repos de GitHub |
-| `/weekly-review` | Hecho, bloqueado, plazos, dinero, salud del vault y prioridades propuestas |
+| `/weekly-review` | Hecho, bloqueado, plazos, dinero, proyectos sin avance en 30 días, salud del vault y prioridades propuestas |
 | `/day-close` | Revisa cada tarea abierta contra evidencia (log, commits, GitHub), cierra lo hecho y muestra cómo quedará el brief de mañana |
+| `/focus` | Por un día o varios, el resumen muestra solo las tareas que elijas y todo lo demás espera |
 | `/journal-close [AAAA-MM]` | Resume un mes de diario en tu perfil, tus personas y tu contexto |
 | `/interview` | Crea o actualiza tu perfil y cómo quieres que trabaje la IA contigo |
 

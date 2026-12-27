@@ -34,10 +34,17 @@ New Obsidian notes land in `01_inbox/`: the user never decides where a note goes
 - A deadline is `📅 YYYY-MM-DD` at the end of the task, or the `due` property. Any other date in a task is context.
 - **One task, one note**: a task lives only in the note it belongs to; `07_personal/todo.md` holds only tasks with no other home.
 - Closed tasks move word for word to `<note>_closed_tasks`, so a note shows only what is still open.
+- Only the user's own actions are tasks, and the AI never adds one they didn't ask for: it proposes it and waits for a yes.
+
+## Project states
+
+- `active`: being built now, betas included. No limit on how many.
+- `done_static`: in real use and needs no upkeep. `done_maintained`: in real use, but it needs looking after or more versions are planned. `done`: it ended and left no product.
+- `blocked` says who or what it waits for in `waiting_on`; `paused` may have a `review` date. `/weekly-review` asks about active projects with no progress in 30 days.
 
 ## Hubs and structure
 
-- Work and project hubs have Active, Planned / in pipeline, Paused / dormant, Done and Sub-hubs; hubs of people, places, media or knowledge are organized by category, with past items last under `Past`.
+- Work and project hubs have Active, Planned / in pipeline, Paused / dormant, Maintained, Done and Sub-hubs; hubs of people, places, media or knowledge are organized by category, with past items last under `Past`.
 - A project with ~5 satellite notes gets its own `hub_<project>`.
 - Order follows hierarchy and meaning, not token savings: a note with sub-topics of its own is split into linked notes, word for word, never summarized.
 
@@ -46,6 +53,7 @@ New Obsidian notes land in `01_inbox/`: the user never decides where a note goes
 - Reads the root note, then the hub, then the note (progressive disclosure).
 - Edits the user's own notes by adding, never rewriting; sets `author: mixed`.
 - Never deletes a note the user wrote without asking (prefers `status: archived`).
+- Gives the date of the last mention when nothing says whether something about the user is still current, instead of assuming it.
 - Appends one line per task to `00_system/claude_log_YYYY_MM.md`.
 - Changes under `.claude/`, `.github/` and `.obsidian/` are never auto-committed: the user reviews them.
 

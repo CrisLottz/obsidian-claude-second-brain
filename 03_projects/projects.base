@@ -41,3 +41,13 @@ views:
       - note.summary
       - note.repo
       - note.updated
+  - type: table
+    name: Maintained
+    filters:
+      and:
+        - 'status == "done_maintained"'
+    order:
+      - file.name
+      - note.summary
+      - note.repo
+      - note.updated
