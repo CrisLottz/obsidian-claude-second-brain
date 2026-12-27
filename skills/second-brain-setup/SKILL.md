@@ -12,7 +12,7 @@ This skill only guides and runs the steps below. **Ask before every step that cr
 ## 0. What the user gets (say it in two lines)
 
 - A folder of Markdown notes (areas, hubs, 20 note templates, conventions) that Obsidian opens and any AI agent can read.
-- With Claude Code: hooks that pull, validate and commit the notes the AI edits, plus the skills `/inbox`, `/ingest`, `/new-project`, `/weekly-review`, `/day-close`, `/journal-close` and `/interview`.
+- With Claude Code: hooks that pull, validate and commit the notes the AI edits, plus the skills `/inbox`, `/ingest`, `/new-project`, `/weekly-review`, `/day-close`, `/focus`, `/journal-close` and `/interview`.
 - Optional Telegram morning brief from GitHub Actions: no AI, no tokens.
 
 Other agents (Codex, Cursor, Gemini CLI, Qwen Code, Aider…) use the same notes through `AGENTS.md`; they don't get the hooks.
