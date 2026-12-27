@@ -11,7 +11,7 @@ Goal: tomorrow's morning brief (`.github/scripts/morning_brief.py`) shows only w
 
 ## 1. Gather the open tasks
 
-- `07_personal/todo.md` → sections **Now** and **Focus** (a focus task that links to another note is closed in both places).
+- `07_personal/todo.md` → sections **Now** and **Focus** (a focus task is often a copy of a task in **Now** or in the note it links to: close both).
 - Every note with `type: project` and `status: active` or `done_maintained` → section **Next steps**.
 - Any `- [ ]` with `📅 YYYY-MM-DD` up to tomorrow (overdue or due).
 

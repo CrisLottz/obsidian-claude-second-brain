@@ -14,9 +14,10 @@ The brief runs on GitHub from the default branch, so **the section only counts o
 
 ## 1. Read the request
 
-- **Days:** tomorrow by default; also today, a date or a range ("24 to 26 December", "the weekend"). Use the user's time zone (`BRIEF_TIMEZONE`, or the computer's clock). Between midnight and the hour the brief is sent, "tomorrow" is ambiguous: take the next brief's day and say the date explicitly.
+- **Days:** tomorrow by default; also today, a date or a range ("24 to 26 December", "the weekend"). Use the computer's clock. After midnight "tomorrow" is ambiguous: if today's brief hasn't been sent yet (its hour is the `cron` line of `.github/workflows/morning_brief.yml`, in the `timezone` below it), it means today. Say the dates explicitly in your reply.
 - **Tasks:** one or more, in the language the user reads the brief in. If they gave none, ask once which task or tasks to keep, and stop.
-- `/focus off` → empty the section (step 2, no dates, no tasks). `/focus` alone → report what the section says now and which days it covers.
+- `/focus off` → leave only the section's heading and quote, after saving its open tasks (step 2). Then do step 3 with the log line `- YYYY-MM-DD — Focus off — [[todo]]` and tell the user the normal brief is back.
+- `/focus` alone → report what the section says now and which days it covers. Change nothing and skip the other steps.
 
 ## 2. Write the section
 
@@ -35,8 +36,9 @@ until: YYYY-MM-DD
 
 - One day: `from` and `until` are the same date.
 - No `📅` on focus tasks: the dates come from `from` and `until`, and a `📅` would list the task in the normal brief too.
-- A task that already lives in another note: write the focus line with a link to its home, `Pay rent ([[todo]])`, and don't move the original (one task, one note). When it is done, close both.
-- An old section with open tasks: if its period is over, move those tasks to `## Next` before replacing it and tell the user. If it is still active or upcoming, tell them the new one replaces it.
+- A task that already exists: use the same words and don't move the original. If it lives in another note, end the line with a link to it, `Send the invoice ([[acme_project]])`; the brief hides that link. If it lives in this to-do list, no link is needed. `/day-close` closes both copies.
+- A task that exists nowhere else lives only here while the focus lasts.
+- **Never lose an open task.** Before replacing or emptying a section, whether its period is over, active or still to come, move each open task that exists nowhere else to `## Next`, and tell the user which ones moved and that the old focus is gone.
 - Set `updated:` to today, and `author: mixed` if the user wrote the note.
 
 ## 3. Log, commit and push
@@ -44,7 +46,7 @@ until: YYYY-MM-DD
 1. Append the session-log line (`00_system/claude_log_YYYY_MM.md`): `- YYYY-MM-DD — Focus from YYYY-MM-DD to YYYY-MM-DD: only "…"; everything else paused — [[todo]]`.
 2. `git -C <vault> commit -m "claude: <the log line without its date>" -- 07_personal/todo.md 00_system/claude_log_YYYY_MM.md` (only those two files; run `git add` on the log first if it is new).
 3. `git -C <vault> pull --rebase --autostash`; on a conflict run `git rebase --abort`, tell the user and stop. Then `git -C <vault> push`.
-4. Check GitHub's copy: `git -C <vault> fetch -q && git -C <vault> show @{u}:07_personal/todo.md` must show the new dates and tasks.
+4. Check GitHub's copy: `git -C <vault> fetch -q && git -C <vault> show @{u}:07_personal/todo.md` must show the section as you wrote it.
 
 ## 4. Show the message
 
@@ -53,4 +55,4 @@ until: YYYY-MM-DD
 
 ## 5. Reply
 
-Short, in the user's language: the days, the tasks, the preview from step 4, and the date the normal brief comes back. If the Telegram brief isn't set up, say that the section has no effect until it is (README → "Telegram morning brief").
+Short, in the user's language: the days, the tasks, the preview from step 4, and the date the normal brief comes back. If the vault has no Telegram brief (`gh secret list` shows no `TELEGRAM_BOT_TOKEN`, or the user says so), say that the section has no effect until it is set up (README → "Telegram morning brief").

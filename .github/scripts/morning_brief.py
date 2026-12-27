@@ -50,6 +50,7 @@ DUE_RE = re.compile(r"\s*📅\s*(\d{4})-(\d{2})-(\d{2})")  # a task's deadline; 
 LINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 FOCUS_DATE_RE = re.compile(r"^\s*(from|until):\s*(\d{4})-(\d{2})-(\d{2})\s*$", re.I)
 FOCUS_TASK_RE = re.compile(r"^\s*- \[([ xX])\]\s+(.+?)\s*$")
+FOCUS_HOME_RE = re.compile(r"\s*\(\[\[[^\]]+\]\]\)$")  # "([[note]])" at the end: the note where the task lives
 
 TEXT = {
     "en": {
@@ -174,10 +175,11 @@ def todo_text():
 
 
 def focus_section(text):
-    """The `## Focus` section of the to-do list: (tasks, start, end), tasks as (done, text); start/end may be None."""
+    """The `## Focus` section of the to-do list: (tasks, start, end), tasks as (done, text) without the link
+    to their home note, so a leftover matches the original and is listed once; start/end may be None."""
     lines = section(text, "Focus")
     dates = {m.group(1).lower(): parse_iso(m.groups()[1:]) for m in map(FOCUS_DATE_RE.match, lines) if m}
-    tasks = [(m.group(1) != " ", m.group(2)) for m in map(FOCUS_TASK_RE.match, lines) if m]
+    tasks = [(m.group(1) != " ", FOCUS_HOME_RE.sub("", m.group(2))) for m in map(FOCUS_TASK_RE.match, lines) if m]
     return tasks, dates.get("from"), dates.get("until")
 
 
