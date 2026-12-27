@@ -8,7 +8,11 @@
 #   BRIEF_GIT_NAME / BRIEF_GIT_EMAIL   author of that commit (default: github-actions[bot])
 # Secrets: TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.
 # The send time is the one place to edit this file: the cron line and its time zone below.
+# GitHub can start scheduled runs hours late. For an exact time, fire this workflow from an external cron
+# service (README → "Send it at an exact time") and keep the schedule as a backup: it skips the day when
+# a brief already went out.
 name: Morning brief
+run-name: ${{ inputs.test_date && format('Test brief for {0}', inputs.test_date) || 'Morning brief' }}
 
 on:
   schedule:
@@ -16,9 +20,15 @@ on:
       timezone: "UTC"      # set your IANA zone (same as BRIEF_TIMEZONE) so the cron is your local time,
                            # daylight saving included. An off-peak minute (not :00) starts more reliably.
   workflow_dispatch:         # manual run from the Actions tab or: gh workflow run morning_brief.yml
+    inputs:
+      test_date:             # gh workflow run morning_brief.yml -f test_date=2026-12-24
+        description: "Test only: send the brief as it would look on this day (YYYY-MM-DD), marked as a test. Nothing is archived."
+        required: false
+        default: ""
 
 permissions:
   contents: write            # only used when BRIEF_ARCHIVE is true
+  actions: read              # lets the scheduled run see whether today's brief already went out
 
 concurrency:
   group: morning-brief       # a manual run and the scheduled one never commit at the same time
@@ -38,14 +48,40 @@ jobs:
         with:
           persist-credentials: false   # the token is only handed to git in the commit step below
 
+      # A failed run doesn't count, so the schedule also covers a morning when the first send failed.
+      - name: Skip the scheduled run if today's brief already went out
+        id: guard
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          midnight=$(TZ="$BRIEF_TIMEZONE" date +%FT00:00:00%:z)
+          sent=$(gh run list -R "$GITHUB_REPOSITORY" -w morning_brief.yml -s success --created ">=$midnight" \
+            --json displayTitle --jq '[.[] | select(.displayTitle == "Morning brief")] | length') || sent=0   # if in doubt, send
+          if [ "$sent" -gt 0 ]; then
+            echo "Already sent today; skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The date goes through an env var, never pasted into the script, so an input can't inject shell.
+      - name: Send a test brief for another day
+        if: inputs.test_date
+        run: python3 .github/scripts/morning_brief.py --test --date "$TEST_DATE"
+        env:
+          TEST_DATE: ${{ inputs.test_date }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
       - name: Build and send the brief
+        if: steps.guard.outputs.skip != 'true' && !inputs.test_date
         run: python3 .github/scripts/morning_brief.py ${{ vars.BRIEF_ARCHIVE == 'true' && '--archive' || '' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
       - name: Commit the archived brief
-        if: always() && vars.BRIEF_ARCHIVE == 'true'   # keeps the daily commit even if Telegram is down
+        # always(): keeps the daily commit even if Telegram is down
+        if: always() && vars.BRIEF_ARCHIVE == 'true' && steps.guard.outputs.skip != 'true' && !inputs.test_date
         env:
           GH_TOKEN: ${{ github.token }}
           GIT_NAME: ${{ vars.BRIEF_GIT_NAME || 'github-actions[bot]' }}
