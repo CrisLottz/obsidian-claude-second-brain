@@ -2,6 +2,10 @@
 
 All notable changes to this template. Dates are ISO (YYYY-MM-DD). Versions follow [Semantic Versioning](https://semver.org/): a change that makes existing notes or settings behave differently bumps the minor or major number and is listed under **Upgrading**. Each version is tagged `vX.Y.Z` and published as a [GitHub release](https://github.com/CrisLottz/obsidian-claude-second-brain/releases) with its notes from this file and the marketplace zip.
 
+## [Unreleased]
+
+- The logo and the social preview card have a style of their own: nerve cells under a fluorescence microscope (#29).
+
 ## [1.3.0] — 2026-12-27 · Project states and focus mode
 
 ### Upgrading from 1.2.0
